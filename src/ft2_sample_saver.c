@@ -146,7 +146,7 @@ static bool saveRawSample(UNICHAR *filenameU, bool saveRangedData)
 		return false;
 	}
 
-	if (fwrite(samplePtr, sampleLen, 1, f) != 1)
+	if (fwrite(samplePtr, sampleLen * (sample16Bit ? 2 : 1), 1, f) != 1)
 	{
 		fclose(f);
 		okBoxThreadSafe(0, "System message", "Error saving sample: General I/O error!", NULL);
@@ -455,7 +455,7 @@ static bool saveWAVSample(UNICHAR *filenameU, bool saveRangedData)
 
 	tmpLen = 4 + (4 + 4) + (progNameLen + 1 + ((progNameLen + 1) & 1));
 	if (smpNameLen > 0)
-		tmpLen += ((4 + 4) + (progNameLen + 1 + ((progNameLen + 1) & 1)));
+		tmpLen += ((4 + 4) + (smpNameLen + 1 + ((smpNameLen + 1) & 1)));
 
 	fwrite("LIST", sizeof (int32_t), 1, f);
 	fwrite(&tmpLen, sizeof (int32_t), 1, f);
