@@ -168,7 +168,7 @@ bool loadBEM(FILE *f, uint32_t filesize)
 	fread(&strLength, 2, 1, f);
 	fseek(f, strLength, SEEK_CUR);
 
-	if (header.numpos > 256 || header.numpat > 256 || header.numchn > 32 || header.numtrk > MAX_TRACKS)
+	if (header.numpos > 256 || header.numpat > 256 || header.numchn > 32 || header.numtrk > MAX_TRACKS || header.numins > 256)
 	{
 		loaderMsgBox("Error loading BEM: The module is corrupt!");
 		return false;
