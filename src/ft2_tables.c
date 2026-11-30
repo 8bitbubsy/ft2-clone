@@ -58,7 +58,7 @@ const uint8_t vibratoTab[32] = // for normal vibrato/tremolo
 // Formula:
 //  for (i = 0 to 1935) x = (1936 - i) * 4
 //
-const uint16_t linearPeriodLUT[1936] = // bit-exact to FT2 table
+const uint16_t linearPeriodLUT[1936] = // bit-exact to FT2's resulting table in RAM
 {
 	7744, 7740, 7736, 7732, 7728, 7724, 7720, 7716, 7712, 7708, 7704, 7700, 7696, 7692, 7688, 7684,
 	7680, 7676, 7672, 7668, 7664, 7660, 7656, 7652, 7648, 7644, 7640, 7636, 7632, 7628, 7624, 7620,
@@ -183,10 +183,17 @@ const uint16_t linearPeriodLUT[1936] = // bit-exact to FT2 table
 	  64,   60,   56,   52,   48,   44,   40,   36,   32,   28,   24,   20,   16,   12,    8,    4
 };
 
-// The original formula is over-engineered and buggy. A simpler (and more accurate) formula would be:
-//  for (i = 0 to 1935) x = round[(1712*4*16) / 2^((368+i) / (12*16))]
-//
-const uint16_t amigaPeriodLUT[1936] = // bit-exact to FT2 table
+/* The original formula for creating the following table is over-engineered, probably
+** to better match some of the weird values in the original ProTracker period table.
+** But why would that matter, when FT2 uses a different tuning base than ProTracker
+** anyway..? The formula is also completely bugged for the last 17 values!
+**
+** The simpler, nominal formula (midC=8363.0Hz tuning) would be:
+**  for (i = 0 to 1935) x = round[(1712*4*16) / 2^((368+i) / (12*16))]
+**
+** We do not use the formula above, as we want exact FT2 behavior for Amiga period mode.
+*/
+const uint16_t amigaPeriodLUT[1936] = // bit-exact to FT2's resulting table in RAM
 {
 	29024, 28912, 28800, 28704, 28608, 28496, 28384, 28288, 28192, 28096, 28000, 27888, 27776, 27680, 27584, 27488,
 	27392, 27296, 27200, 27104, 27008, 26912, 26816, 26720, 26624, 26528, 26432, 26336, 26240, 26144, 26048, 25952,
