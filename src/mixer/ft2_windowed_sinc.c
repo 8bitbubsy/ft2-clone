@@ -1,5 +1,9 @@
-// polyphase windowed-sinc LUT generator
-
+/* Polyphase windowed-sinc LUT generator.
+**
+** The kernels should be used with linear interpolation between the
+** phases when in use, to achieve excellent phase precision at only
+** 256 pre-computed phases (low on memory/cache use).
+*/
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
