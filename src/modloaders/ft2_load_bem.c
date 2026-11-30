@@ -195,6 +195,9 @@ bool loadBEM(FILE *f, uint32_t filesize)
 		instr_t *ins = instrTmp[1 + i];
 
 		ins->numSamples = (uint8_t)fgetc(f);
+		if (ins->numSamples > MAX_SMP_PER_INST)
+			ins->numSamples = MAX_SMP_PER_INST;
+
 		fread(ins->note2SampleLUT, 1, 96, f);
 
 		ins->volEnvFlags = (uint8_t)fgetc(f);
@@ -290,6 +293,7 @@ trackError:
 		}
 
 		note_t *out = decodedTrack[i];
+		note_t *trackEnd = out + rowsInPattern[i];
 
 		// decode track
 
@@ -306,7 +310,7 @@ trackError:
 			uint32_t opcodeStart = (uint32_t)ftell(f);
 			uint32_t opcodeEnd = opcodeStart + opcodeBytes;
 
-			for (int32_t j = 0; j <= repeat; j++, out++)
+			for (int32_t j = 0; j <= repeat && out < trackEnd; j++, out++)
 			{
 				fseek(f, opcodeStart, SEEK_SET);
 				while ((uint32_t)ftell(f) < opcodeEnd)
@@ -367,7 +371,11 @@ trackError:
 		note_t *dst = patternTmp[i];
 		for (int32_t ch = 0; ch < header.numchn; ch++)
 		{
-			note_t *src = (note_t *)decodedTrack[trackList[(i * header.numchn) + ch]];
+			uint16_t trackIndex = trackList[(i * header.numchn) + ch];
+			if (trackIndex >= header.numtrk)
+				continue;
+
+			note_t *src = (note_t *)decodedTrack[trackIndex];
 			if (src != NULL)
 			{
 				for (int32_t row = 0; row < numRows; row++)
