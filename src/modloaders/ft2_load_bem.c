@@ -395,6 +395,11 @@ trackError:
 		sample_t *s = ins->smp;
 		for (int32_t j = 0; j < ins->numSamples; j++, s++)
 		{
+			if (s->length < 0)
+				s->length = 0;
+			else if (s->length > MAX_SAMPLE_LEN)
+				s->length = MAX_SAMPLE_LEN;
+
 			bool sampleIs16Bit = !!(s->flags & SAMPLE_16BIT);
 			if (!allocateSmpData(s, s->length, sampleIs16Bit))
 			{
