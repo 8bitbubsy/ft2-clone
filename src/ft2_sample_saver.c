@@ -366,6 +366,12 @@ static bool saveWAVSample(UNICHAR *filenameU, bool saveRangedData)
 	wavHeader.audioFormat = 1;
 	wavHeader.numChannels = 1;
 	wavHeader.sampleRate = getSampleC4Hz(smp);
+	// getSampleC4Hz() returns 0 if C-4 + relative note is out of range
+	if (wavHeader.sampleRate == 0)
+	{
+		// same fallback as the IFF saver
+		wavHeader.sampleRate = 16726;
+	}
 	wavHeader.byteRate = (wavHeader.sampleRate * wavHeader.numChannels * sampleBitDepth) / 8;
 	wavHeader.blockAlign = (wavHeader.numChannels * sampleBitDepth) / 8;
 	wavHeader.bitsPerSample = sampleBitDepth;
