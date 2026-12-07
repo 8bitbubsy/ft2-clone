@@ -125,7 +125,7 @@ void decreaseMasterVol(void)
 
 void increaseMasterVol(void)
 {
-	if (config.masterVol < (256-16))
+	if (config.masterVol < 256-16)
 		config.masterVol += 16;
 	else
 		config.masterVol = 256;
@@ -163,7 +163,9 @@ void setMixerBPM(int32_t bpm)
 
 	audio.samplesPerTickInt = audio.samplesPerTickIntTab[i];
 	audio.samplesPerTickFrac = audio.samplesPerTickFracTab[i];
-	audio.fSamplesPerTickIntMul = (float)(1.0 / (double)audio.samplesPerTickInt);
+	
+	// for volume ramping duration calculation
+	audio.fSamplesPerTickIntMul = (float)(1.0 / audio.samplesPerTickInt);
 
 	// for audio/video sync timestamp
 	tickTimeLenInt = audio.tickTimeIntTab[i];
@@ -188,7 +190,7 @@ void calcPanningTable(void)
 {
 	for (int32_t i = 0; i <= 256; i++)
 	{
-		// bit-accurate to how FT2 calculates it
+		// bit-accurate to FT2's panning table
 		int32_t ft2SqrtPan = (int32_t)round(65536.0 * sqrt(i * (1.0 / 256.0)));
 
 		// scale to 0.0f .. 1.0f for our float mixer
@@ -300,7 +302,7 @@ static void voiceTrigger(int32_t ch, sample_t *s, int32_t position)
 		v->leftEdgeTaps8 = s->leftEdgeTapSamples8 + MAX_LEFT_TAPS;
 	}
 
-	v->hasLooped = false; // for cubic/sinc interpolation special case
+	v->hasLooped = false; // for interpolators whose tap offset can be negative (quadratic/cubic/sinc)
 	v->samplingBackwards = false;
 	v->loopType = loopType;
 	v->sampleEnd = (loopType == LOOP_DISABLED) ? length : loopEnd;
@@ -309,7 +311,7 @@ static void voiceTrigger(int32_t ch, sample_t *s, int32_t position)
 	v->position = position;
 	v->positionFrac = 0;
 
-	// if position overflows, shut down voice (f.ex. through 9xx command)
+	// if position overflows, shut down voice (f.ex. through 9xx (Set Sample Offset) command)
 	if (v->position >= v->sampleEnd)
 	{
 		v->active = false;
@@ -351,7 +353,7 @@ void updateVoices(void)
 		if (status & CS_UPDATE_VOL)
 		{
 			v->fVolume = ch->fFinalVol; // 0.0f .. 1.0f
-			v->scopeVolume = (uint16_t)(int32_t)((ch->fFinalVol * 32768.0f) + 0.5f);
+			v->scopeVolume = (uint16_t)(int32_t)((ch->fFinalVol * 32768.0f) + 0.5f); // rounded
 		}
 
 		if (status & CS_UPDATE_PAN)
