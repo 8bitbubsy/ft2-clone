@@ -35,11 +35,6 @@ static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 
 static float *fSinc8[SINC_KERNELS], *fSinc16[SINC_KERNELS];
 
-/* Polyphase sinc LUT generator w/ Kaiser-Bessel window.
-**
-** - The 'sincCutoff' parameter ranges from 0.0 to 1.0, where 1.0 is no cutoff.
-** - The 'numTaps' parameter *must* be an even number.
-*/
 static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff);
 
 bool setupWindowedSincTables(void)
@@ -132,6 +127,9 @@ static inline double sinc(double x, double cutoff)
 
 static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
 {
+	if (numTaps & 1) // only accept an even number of taps (required)
+		return false;
+
 	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
 	if (tapBuffer == NULL)
 		return false;
