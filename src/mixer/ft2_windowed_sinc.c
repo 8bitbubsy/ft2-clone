@@ -19,6 +19,13 @@ typedef struct
 	double kaiserBeta, sincCutoff;
 } sincKernel_t;
 
+/* Designing a low-tap sinc resampling filter with a fixed tap number is never
+** going to have a good outcome for high resampling ratios (like seen in a tracker).
+** These numbers come from experimentation, and there just aren't any perfect values
+** to use here. It's all just personal tweaking, as the low number of taps makes the
+** filter poor for downsampling (pitches above audio output rate) anyway.
+*/
+
 // what sinc kernel to use based on resampling ratio
 #define KERNEL1_RATIO_LIMIT 1.1875 /*      if ratio <= x, kernel[0] */
 #define KERNEL2_RATIO_LIMIT 1.5000 /* else if ratio <= x, kernel[1] */
