@@ -212,6 +212,10 @@
 **  very good precision at a low pre-computed phase count (256).
 */
 
+#define SINC_PHASE_SHIFT (MIXER_FRAC_BITS-SINC_OVERSAMPLING_BITS)
+#define SINC_PHASE_SCALE (1L << SINC_PHASE_SHIFT)
+#define SINC_PHASE_MASK (SINC_PHASE_SCALE-1)
+
 #define WSINC_INTRP(NUM_TAPS, NUM_TAPS_BITS, s, f, smpBits) \
 { \
 	const uint32_t frac32 = (uint32_t)f; \

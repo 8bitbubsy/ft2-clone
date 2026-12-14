@@ -26,6 +26,8 @@ typedef struct
 ** filter poor for downsampling (pitches above audio output rate) anyway.
 */
 
+#define SINC_KERNELS 4
+
 // what sinc kernel to use based on resampling ratio
 #define KERNEL1_RATIO_LIMIT 1.1875 /*      if ratio <= x, kernel[0] */
 #define KERNEL2_RATIO_LIMIT 1.5000 /* else if ratio <= x, kernel[1] */
