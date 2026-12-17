@@ -21,9 +21,9 @@ typedef struct
 
 /* Designing a low-tap sinc resampling filter with a fixed tap number is never
 ** going to have a good outcome for high resampling ratios (like seen in a tracker).
-** These numbers come from experimentation, and there just aren't any perfect values
-** to use here. It's all just personal tweaking, as the low number of taps makes the
-** filter poor for downsampling (pitches above audio output rate) anyway.
+** There just aren't any perfect values to use here. It's all just personal tweaking,
+** as the low number of taps makes the filter poor for downsampling (pitches above
+** audio output rate) anyway.
 */
 
 #define SINC_KERNELS 4
@@ -36,7 +36,7 @@ typedef struct
 static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 {
 	// kaiser-beta   cutoff
-	{   10.1326,     1.0000  }, // kernel #1
+	{    9.6377,     1.0000  }, // kernel #1
 	{    8.3378,     0.7639  }, // kernel #2
 	{    7.1979,     0.5212  }, // kernel #3
 	{    7.0000,     0.3333  }  // kernel #4
