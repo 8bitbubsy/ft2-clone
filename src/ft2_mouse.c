@@ -34,7 +34,7 @@ static SDL_Cursor *cursors[NUM_CURSORS];
 #if defined __APPLE__ && defined __aarch64__
 void armMacGhostMouseCursorFix(void)
 {
-	/* M E G A K L U D G E:
+	/* Kludge:
 	** The mouse cursor can sometimes change back to OS stock
 	** (or show both stock and custom mouse) on Macs with a notch
 	** (ARM based) in fullscreen mode. Weird, right?!
@@ -84,10 +84,10 @@ bool createMouseCursors(void) // creates scaled SDL surfaces for current mouse p
 	const uint8_t *cursorsSrc = bmp.mouseCursors;
 	switch (config.mouseType)
 	{
-		case MOUSE_IDLE_SHAPE_NICE: cursorsSrc += 0 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-		case MOUSE_IDLE_SHAPE_UGLY: cursorsSrc += 1 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-		case MOUSE_IDLE_SHAPE_AWFUL: cursorsSrc += 2 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-		case MOUSE_IDLE_SHAPE_USABLE: cursorsSrc += 3 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
+		case MOUSE_IDLE_SHAPE_NICE:   cursorsSrc += 0 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+		case MOUSE_IDLE_SHAPE_UGLY:   cursorsSrc += 1 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+		case MOUSE_IDLE_SHAPE_AWFUL:  cursorsSrc += 2 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+		case MOUSE_IDLE_SHAPE_USABLE: cursorsSrc += 3 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
 		default: break;
 	}
 
