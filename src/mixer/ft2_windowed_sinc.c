@@ -36,7 +36,7 @@ typedef struct
 static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 {
 	// kaiser-beta   cutoff
-	{    9.6377,     1.0000  }, // kernel #1
+	{    9.6568,     1.0000  }, // kernel #1
 	{    8.3378,     0.7639  }, // kernel #2
 	{    7.1979,     0.5212  }, // kernel #3
 	{    7.0000,     0.3333  }  // kernel #4
