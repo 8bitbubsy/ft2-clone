@@ -299,11 +299,11 @@ void setMouseShape(int16_t shape)
 		gfxPtr = &bmp.mouseCursors[mouseModeGfxOffs];
 		switch (shape)
 		{
-			case MOUSE_IDLE_SHAPE_NICE:   gfxPtr +=  0 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-			case MOUSE_IDLE_SHAPE_UGLY:   gfxPtr +=  1 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-			case MOUSE_IDLE_SHAPE_AWFUL:  gfxPtr +=  2 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-			case MOUSE_IDLE_SHAPE_USABLE: gfxPtr +=  3 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
-			case MOUSE_IDLE_TEXT_EDIT:    gfxPtr += 12 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); break;
+			case MOUSE_IDLE_SHAPE_NICE:   gfxPtr +=  0 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+			case MOUSE_IDLE_SHAPE_UGLY:   gfxPtr +=  1 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+			case MOUSE_IDLE_SHAPE_AWFUL:  gfxPtr +=  2 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+			case MOUSE_IDLE_SHAPE_USABLE: gfxPtr +=  3 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
+			case MOUSE_IDLE_TEXT_EDIT:    gfxPtr += 12 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); break;
 			default: return;
 		}
 	}
@@ -382,9 +382,9 @@ void setMouseMode(uint8_t mode)
 {
 	switch (mode)
 	{
-		case MOUSE_MODE_NORMAL: { mouse.mode = mode; mouseModeGfxOffs = 0 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); } break;
-		case MOUSE_MODE_DELETE: { mouse.mode = mode; mouseModeGfxOffs = 4 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); } break;
-		case MOUSE_MODE_RENAME: { mouse.mode = mode; mouseModeGfxOffs = 8 * (MOUSE_CURSOR_W * MOUSE_CURSOR_H); } break;
+		case MOUSE_MODE_NORMAL: { mouse.mode = mode; mouseModeGfxOffs = 0 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); } break;
+		case MOUSE_MODE_DELETE: { mouse.mode = mode; mouseModeGfxOffs = 4 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); } break;
+		case MOUSE_MODE_RENAME: { mouse.mode = mode; mouseModeGfxOffs = 8 * (MOUSE_CURSOR_W*MOUSE_CURSOR_H); } break;
 
 		default: return;
 	}
@@ -650,8 +650,7 @@ void mouseButtonUpHandler(uint8_t mouseButton)
 	if (ui.sampleEditorShown)
 		testSmpEdMouseUp();
 
-	mouse.lastX = 0;
-	mouse.lastY = 0;
+	mouse.lastX = mouse.lastY = 0;
 
 	ui.sampleDataOrLoopDrag = -1;
 
@@ -727,8 +726,7 @@ void mouseButtonDownHandler(uint8_t mouseButton)
 	else if (mouseButton == SDL_BUTTON_RIGHT)
 		mouse.rightButtonPressed = true;
 
-	mouse.leftButtonReleased = false;
-	mouse.rightButtonReleased = false;
+	mouse.leftButtonReleased = mouse.rightButtonReleased = false;
 
 	// don't do mouse down testing here if we already are using an object
 	if (mouse.lastUsedObjectType != OBJECT_NONE)
