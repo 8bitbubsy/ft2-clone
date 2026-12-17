@@ -548,6 +548,7 @@ Alt/Ctrl+A @T160Range all.
 >Alt/Ctrl+V @T160Paste.
 >Alt+R @T160Crop.
 >Mouse wheel @T160Zoom sample data in/out (shift+wheel = scroll).
+>Shift+mouseclk. @T160Extend sample data mark.
 
 END
 ;***************************************************************************

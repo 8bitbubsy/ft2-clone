@@ -3241,7 +3241,19 @@ void handleSampleDataMouseDown(bool mouseButtonHeld)
 			lastMouseX = mx;
 			ui.sampleDataOrLoopDrag = mx;
 
-			setSampleRange(mx, mx);
+			// non-FT2 feature: shift+mouseclick = extend sample data mark
+			if (keyb.leftShiftPressed && (smpEd_Rx1 != 0 && smpEd_Rx2 != 0))
+			{
+				int32_t mxSmpPos = scr2SmpPos(mx), markSmpPosMid = (smpEd_Rx1 + smpEd_Rx2) / 2;
+				if (mxSmpPos < markSmpPosMid)
+					smpEd_Rx1 = mxSmpPos;
+				else if (mxSmpPos > markSmpPosMid)
+					smpEd_Rx2 = mxSmpPos;
+			}
+			else
+			{
+				setSampleRange(mx, mx);
+			}
 		}
 		else if (mouse.rightButtonPressed)
 		{
@@ -3273,7 +3285,7 @@ void handleSampleDataMouseDown(bool mouseButtonHeld)
 				lastMouseX = mx;
 				setRightLoopPinPos(mouseXOffs + mx);
 			}
-			else if (ui.sampleDataOrLoopDrag >= 0)
+			else if (ui.sampleDataOrLoopDrag >= 0 && !keyb.leftShiftPressed)
 			{
 				// mark data
 
