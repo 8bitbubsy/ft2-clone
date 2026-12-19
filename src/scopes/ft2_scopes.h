@@ -33,9 +33,10 @@ typedef struct scope_t
 	const int16_t *base16;
 	bool wasCleared, sample16Bit, samplingBackwards, hasLooped;
 	uint8_t loopType;
-	int32_t volume, loopStart, loopLength, loopEnd, sampleEnd, position;
+	int32_t loopStart, loopLength, loopEnd, sampleEnd, position;
 	uint64_t drawDelta;
 	uint64_t delta, positionFrac;
+	float fVolume;
 
 	// if (loopEnabled && hasLooped && samplingPos <= loopStart+MAX_LEFT_TAPS) readFixedTapsFromThisPointer();
 	const int8_t *leftEdgeTaps8;

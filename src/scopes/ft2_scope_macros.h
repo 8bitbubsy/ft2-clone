@@ -10,7 +10,6 @@
 	int32_t sample, position = s->position; \
 	uint64_t positionFrac = s->positionFrac; \
 	float fSample; \
-	const float fVolume = (float)s->volume * (float)((SCOPE_HEIGHT / 2.0) / 32768.0);
 
 #define SCOPE_INIT_PINGPONG \
 	const uint32_t color = video.palette[PAL_PATTEXT]; \
@@ -19,7 +18,6 @@
 	uint64_t positionFrac = s->positionFrac; \
 	bool samplingBackwards = s->samplingBackwards; \
 	float fSample; \
-	const float fVolume = (float)s->volume * (float)((SCOPE_HEIGHT / 2.0) / 32768.0);
 
 #define LINED_SCOPE_INIT \
 	SCOPE_INIT \
@@ -78,10 +76,10 @@
 	const float x = (float)frac31 * (float)(1.0 / (1UL << 31)); \
 	const float p1 = s[-1], p2 = s[0], p3 = s[1], p4 = s[2]; \
 	\
-	const float a = ((p4 - p1) * (1.0f / 6.0f)) + ((p2 - p3) * (3.0f / 6.0f)); \
-	const float b = ((p1 + p3) * (3.0f / 6.0f)) - p2; \
-	const float c =  (p3 - p1) * (3.0f / 6.0f); \
-	const float d = ((p1 + p3) * (1.0f / 6.0f)) + (p2 * (4.0f / 6.0f)); \
+	const float b = ((p1 + p3) * 0.5f) - p2; \
+	const float c = (p3 - p1) * 0.5f; \
+	const float d = (b * (1.0f / 3.0f)) + p2; \
+	const float a = ((p4 - p1) * (1.0f / 6.0f)) + ((p2 - p3) * 0.5f); \
 	\
 	fSample = (((a * x + b) * x + c) * x + d) * (float)(1.0 / (1 << (smpBits-1))); \
 }
@@ -123,7 +121,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION8(f) \
 	} \
-	sample = (int32_t)floorf(fSample * fVolume);
+	sample = (int32_t)floorf(fSample * s->fVolume);
 
 #define INTERPOLATE_SMP16(pos, f) \
 	const int16_t *s16 = s->base16 + pos; \
@@ -139,7 +137,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION16(f) \
 	} \
-	sample = (int32_t)floorf(fSample * fVolume);
+	sample = (int32_t)floorf(fSample * s->fVolume);
 
 #define INTERPOLATE_SMP8_LOOP(pos, f) \
 	const int8_t *s8 = s->base8 + pos; \
@@ -155,7 +153,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, f) \
 	} \
-	sample = (int32_t)floorf(fSample * fVolume);
+	sample = (int32_t)floorf(fSample * s->fVolume);
 
 #define INTERPOLATE_SMP16_LOOP(pos, f) \
 	const int16_t *s16 = s->base16 + pos; \
@@ -171,13 +169,13 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, f) \
 	} \
-	sample = (int32_t)floorf(fSample * fVolume);
+	sample = (int32_t)floorf(fSample * s->fVolume);
 
 #define SCOPE_GET_SMP8 \
 	if (s->active) \
 	{ \
 		fSample = s->base8[position] * (float)(1.0 / 128.0); \
-		sample = (int32_t)floorf(fSample * fVolume); \
+		sample = (int32_t)floorf(fSample * s->fVolume); \
 	} \
 	else \
 	{ \
@@ -188,7 +186,7 @@
 	if (s->active) \
 	{ \
 		fSample = s->base16[position] * (float)(1.0 / 32768.0); \
-		sample = (int32_t)floorf(fSample * fVolume); \
+		sample = (int32_t)floorf(fSample * s->fVolume); \
 	} \
 	else \
 	{ \
@@ -200,7 +198,7 @@
 	{ \
 		GET_PINGPONG_POSITION \
 		fSample = s->base8[actualPos] * (float)(1.0 / 128.0); \
-		sample = (int32_t)floorf(fSample * fVolume); \
+		sample = (int32_t)floorf(fSample * s->fVolume); \
 	} \
 	else \
 	{ \
@@ -212,7 +210,7 @@
 	{ \
 		GET_PINGPONG_POSITION \
 		fSample = s->base16[actualPos] * (float)(1.0 / 32768.0); \
-		sample = (int32_t)floorf(fSample * fVolume); \
+		sample = (int32_t)floorf(fSample * s->fVolume); \
 	} \
 	else \
 	{ \

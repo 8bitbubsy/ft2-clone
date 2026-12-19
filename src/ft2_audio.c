@@ -352,10 +352,7 @@ void updateVoices(void)
 			continue;
 
 		if (status & CS_UPDATE_VOL)
-		{
 			v->fVolume = ch->fFinalVol; // 0.0f .. 1.0f
-			v->scopeVolume = (uint16_t)(int32_t)((ch->fFinalVol * 32768.0f) + 0.5f); // rounded
-		}
 
 		if (status & CS_UPDATE_PAN)
 			v->panning = ch->finalPan;
@@ -832,7 +829,7 @@ static void fillVisualsSyncBuffer(void)
 
 	for (int32_t i = 0; i < song.numChannels; i++, c++, s++, v++)
 	{
-		c->scopeVolume = v->scopeVolume;
+		c->fVolume = v->fVolume;
 		c->period = s->finalPeriod;
 		c->instrNum = s->instrNum;
 		c->smpNum = s->smpNum;

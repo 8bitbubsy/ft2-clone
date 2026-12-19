@@ -198,8 +198,9 @@ note_t;
 typedef struct syncedChannel_t // used for audio/video sync queue (pack to save RAM)
 {
 	uint8_t status, pianoNoteNum, smpNum, instrNum;
-	uint16_t scopeVolume, period;
+	uint16_t period;
 	int32_t smpStartPos;
+	float fVolume;
 }
 #ifdef __GNUC__
 __attribute__ ((packed))
