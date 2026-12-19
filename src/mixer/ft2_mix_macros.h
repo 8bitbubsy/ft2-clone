@@ -177,12 +177,13 @@
 	const float x = (float)frac31 * (float)(1.0 / (1UL << 31)); \
 	const float p1 = s[-1], p2 = s[0], p3 = s[1], p4 = s[2]; \
 	\
-	const float a = ((p4 - p1) * 0.5f) + ((p2 - p3) * 1.5f); \
-	const float b = ((p1 - (p2 * 2.5f)) + (p3 * 2.0f)) - (p4 * 0.5f); \
 	const float c = (p3 - p1) * 0.5f; \
-	const float d = p2; \
-	\
-	fSample = (((a * x + b) * x + c) * x + d) * (float)(1.0 / (1 << (smpBits-1))); \
+	const float u = p2 - p3; \
+	const float w = c + u; \
+	const float a = w + u + (p4 - p2) * 0.5f; \
+	const float bn = w + a; \
+	 \
+	fSample = (((a * x - bn) * x + c) * x + p2) * (float)(1.0 / (1 << (smpBits-1))); \
 }
 
 #define RENDER_8BIT_SMP_CINTRP \
