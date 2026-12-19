@@ -44,7 +44,88 @@ static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 
 static float *fSinc8[SINC_KERNELS], *fSinc16[SINC_KERNELS];
 
-static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff);
+// zeroth-order modified Bessel function of the first kind (series approximation)
+static inline double besselI0(double z)
+{
+	double s = 1.0, ds = 1.0, d = 2.0;
+	const double zz = z * z;
+
+	do
+	{
+		ds *= zz / (d * d);
+		s += ds;
+		d += 2.0;
+	}
+	while (ds > s*(1E-11));
+
+	return s;
+}
+
+static inline double sinc(double x, double cutoff)
+{
+	if (x == 0.0)
+	{
+		return cutoff;
+	}
+	else
+	{
+		x *= MY_PI;
+		return sin(cutoff * x) / x;
+	}
+}
+
+/* Notes:
+** - 'numTaps' must be an even number that is 4 or higher
+** - 'sincCutoff' ranges from 0.0 to 1.0 (1.0 = no cutoff)
+*/
+static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
+{
+	if (numTaps < 4 || (numTaps & 1) || numPhases < 0) // sanity check
+		return false;
+
+	if (kaiserBeta < 0.0)
+		kaiserBeta = 0.0;
+
+	sincCutoff = CLAMP(sincCutoff, 0.0, 1.0);
+
+	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
+	if (tapBuffer == NULL)
+		return false;
+
+	const int32_t centerPoint = (numTaps / 2) - 1;
+	const double besselI0BetaMul = 1.0 / besselI0(kaiserBeta);
+	const double phaseMul = 1.0 / numPhases;
+	const double kaiserXMul = 1.0 / (numTaps / 2);
+
+	float *fOutPtr = fOut;
+	for (int32_t i = 0; i < numPhases; i++)
+	{
+		const double phase = i * phaseMul;
+
+		double tapSum = 0.0;
+		for (int32_t j = 0; j < numTaps; j++)
+		{
+			const double x = (j - centerPoint) - phase;
+
+			// Kaiser-Bessel window
+			const double n = x * kaiserXMul;
+			const double window = besselI0(kaiserBeta * sqrt(fmax(0.0, 1.0 - n * n))) * besselI0BetaMul;
+
+			const double wsinc = sinc(x, sincCutoff) * window;
+			tapBuffer[j] = wsinc;
+			tapSum += wsinc;
+		}
+
+		// normalize for unity gain before storing taps
+		const double tapMul = 1.0 / tapSum;
+		for (int32_t j = 0; j < numTaps; j++)
+			*fOutPtr++ = (float)(tapBuffer[j] * tapMul);
+	}
+
+	free(tapBuffer);
+
+	return true;
+}
 
 bool setupWindowedSincTables(void)
 {
@@ -63,6 +144,14 @@ bool setupWindowedSincTables(void)
 
 		if (!calcPolyphaseSincLUT(fSinc16[i], SINC16_TAPS, SINC_OVERSAMPLING, k->kaiserBeta, k->sincCutoff))
 			goto outOfMemory;
+		
+		// store inverted copy of first phase after calculated data (for interpolation wrap-around)
+
+		for (int32_t j = 0; j < SINC8_TAPS; j++)
+			fSinc8[i][(SINC_OVERSAMPLING*SINC8_TAPS)+j] = fSinc8[i][(SINC8_TAPS-1)-j];
+
+		for (int32_t j = 0; j < SINC16_TAPS; j++)
+			fSinc16[i][(SINC_OVERSAMPLING*SINC16_TAPS)+j] = fSinc16[i][(SINC16_TAPS-1)-j];
 	}
 
 	return true;
@@ -102,82 +191,4 @@ void setWindowedSincIntrpTable(voice_t *v)
 		v->fSincLUT = fSincLUT[2];
 	else
 		v->fSincLUT = fSincLUT[3];
-}
-
-// zeroth-order modified Bessel function of the first kind (series approximation)
-static inline double besselI0(double z)
-{
-	double s = 1.0, ds = 1.0, d = 2.0;
-	const double zz = z * z;
-
-	do
-	{
-		ds *= zz / (d * d);
-		s += ds;
-		d += 2.0;
-	}
-	while (ds > s*(1E-11));
-
-	return s;
-}
-
-static inline double sinc(double x, double cutoff)
-{
-	if (x == 0.0)
-	{
-		return cutoff;
-	}
-	else
-	{
-		x *= MY_PI;
-		return sin(cutoff * x) / x;
-	}
-}
-
-static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
-{
-	if (numTaps & 1) // only accept an even number of taps (required)
-		return false;
-
-	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
-	if (tapBuffer == NULL)
-		return false;
-
-	const int32_t centerPoint = (numTaps / 2) - 1;
-	const double besselI0BetaMul = 1.0 / besselI0(kaiserBeta);
-	const double phaseMul = 1.0 / numPhases;
-	const double kaiserXMul = 1.0 / (numTaps / 2);
-
-	float *fOutPtr = fOut;
-	for (int32_t i = 0; i < numPhases; i++)
-	{
-		const double phase = i * phaseMul;
-
-		double tapSum = 0.0;
-		for (int32_t j = 0; j < numTaps; j++)
-		{
-			const double x = (j - centerPoint) - phase;
-
-			// Kaiser-Bessel window
-			const double n = x * kaiserXMul;
-			const double window = besselI0(kaiserBeta * sqrt(1.0 - n * n)) * besselI0BetaMul;
-
-			const double wsinc = sinc(x, sincCutoff) * window;
-			tapBuffer[j] = wsinc;
-			tapSum += wsinc;
-		}
-
-		// normalize for unity gain before storing taps
-		const double tapMul = 1.0 / tapSum;
-		for (int32_t j = 0; j < numTaps; j++)
-			*fOutPtr++ = (float)(tapBuffer[j] * tapMul);
-	}
-
-	free(tapBuffer);
-
-	// store inverted copy of first phase after end of LUT (for interpolation look-up)
-	for (int32_t i = 0; i < numTaps; i++)
-		*fOutPtr++ = fOut[(numTaps-1) - i];
-
-	return true;
 }
