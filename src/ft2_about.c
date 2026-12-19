@@ -125,7 +125,7 @@ static void starfield(void)
 		const int32_t outX = ABOUT_SCREEN_X + x;
 		const int32_t outY = ABOUT_SCREEN_Y + y;
 		
-		// only draw star if it's not over logo and text
+		// only draw star if it's not over logo, text and Exit button
 		if (video.frameBuffer[(outY * SCREEN_W) + outX] != BG_COLORKEY)
 			continue;
 
