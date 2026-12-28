@@ -396,18 +396,18 @@ static void sendSamples16BitStereo(void *stream, uint32_t sampleBlockLength)
 	int16_t *streamPtr16 = (int16_t *)stream;
 	for (uint32_t i = 0; i < sampleBlockLength; i++)
 	{
-		// left channel - TPDF dither
+		// left channel - high-pass TPDF dither
 		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferL[i] * fAudioNormalizeMul;
-		fOut = (fOut + fPrng) - fPrngStateL;
+		fOut = fOut + (fPrng - fPrngStateL);
 		fPrngStateL = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
-		// right channel - TPDF dither
+		// right channel - high-pass TPDF dither
 		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferR[i] * fAudioNormalizeMul;
-		fOut = (fOut + fPrng) - fPrngStateR;
+		fOut = fOut + (fPrng - fPrngStateR);
 		fPrngStateR = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
