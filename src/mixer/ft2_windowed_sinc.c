@@ -36,7 +36,7 @@ typedef struct
 static sincKernel_t sincKernelConfig[SINC_KERNELS] =
 {
 	// kaiser-beta   cutoff
-	{    9.6377,     1.0000  }, // kernel #1
+	{   10.4000,     0.9700  }, // kernel #1
 	{    8.3378,     0.7639  }, // kernel #2
 	{    7.1979,     0.5212  }, // kernel #3
 	{    7.0000,     0.3333  }  // kernel #4
@@ -56,7 +56,7 @@ static inline double besselI0(double z)
 		s += ds;
 		d += 2.0;
 	}
-	while (ds > s*(1E-11));
+	while (ds > s*(1E-15));
 
 	return s;
 }
@@ -78,7 +78,7 @@ static inline double sinc(double x, double cutoff)
 ** - 'numTaps' must be an even number that is 4 or higher
 ** - 'sincCutoff' ranges from 0.0 to 1.0 (1.0 = no cutoff)
 */
-static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
+static float *generatePolyphaseSincLUT(int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
 {
 	if (numTaps < 4 || (numTaps & 1) || numPhases < 0) // sanity check
 		return false;
@@ -90,15 +90,22 @@ static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases
 
 	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
 	if (tapBuffer == NULL)
-		return false;
+		return NULL;
+
+	float *fOut = (float *)malloc((numPhases+1) * numTaps * sizeof (float));
+	if (fOut == NULL)
+	{
+		free(tapBuffer);
+		return NULL;
+	}
 
 	const int32_t centerPoint = (numTaps / 2) - 1;
-	const double besselI0BetaMul = 1.0 / besselI0(kaiserBeta);
+	const double besselI0Beta = besselI0(kaiserBeta);
 	const double phaseMul = 1.0 / numPhases;
 	const double kaiserXMul = 1.0 / (numTaps / 2);
 
 	float *fOutPtr = fOut;
-	for (int32_t i = 0; i < numPhases; i++)
+	for (int32_t i = 0; i <= numPhases; i++) // <= for extra phase (interpolation look-up guard)
 	{
 		const double phase = i * phaseMul;
 
@@ -109,7 +116,7 @@ static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases
 
 			// Kaiser-Bessel window
 			const double n = x * kaiserXMul;
-			const double window = besselI0(kaiserBeta * sqrt(fmax(0.0, 1.0 - n * n))) * besselI0BetaMul;
+			const double window = (fabs(n) < 1.0) ? (besselI0(kaiserBeta * sqrt(1.0 - n * n)) / besselI0Beta) : 0.0;
 
 			const double wsinc = sinc(x, sincCutoff) * window;
 			tapBuffer[j] = wsinc;
@@ -117,14 +124,12 @@ static bool calcPolyphaseSincLUT(float *fOut, int32_t numTaps, int32_t numPhases
 		}
 
 		// normalize for unity gain before storing taps
-		const double tapMul = 1.0 / tapSum;
 		for (int32_t j = 0; j < numTaps; j++)
-			*fOutPtr++ = (float)(tapBuffer[j] * tapMul);
+			*fOutPtr++ = (float)(tapBuffer[j] / tapSum);
 	}
 
 	free(tapBuffer);
-
-	return true;
+	return fOut;
 }
 
 bool setupWindowedSincTables(void)
@@ -132,33 +137,17 @@ bool setupWindowedSincTables(void)
 	sincKernel_t *k = sincKernelConfig;
 	for (int32_t i = 0; i < SINC_KERNELS; i++, k++)
 	{
-		// (+1 comes from the need for an additional phase for interpolation)
-		 fSinc8[i] = (float *)malloc((SINC_OVERSAMPLING+1) *  SINC8_TAPS * sizeof (float));
-		fSinc16[i] = (float *)malloc((SINC_OVERSAMPLING+1) * SINC16_TAPS * sizeof (float));
+		fSinc8[i]  = generatePolyphaseSincLUT(SINC8_TAPS,  SINC_OVERSAMPLING, k->kaiserBeta, k->sincCutoff);
+		fSinc16[i] = generatePolyphaseSincLUT(SINC16_TAPS, SINC_OVERSAMPLING, k->kaiserBeta, k->sincCutoff);
 
 		if (fSinc8[i] == NULL || fSinc16[i] == NULL)
-			goto outOfMemory;
-
-		if (!calcPolyphaseSincLUT(fSinc8[i], SINC8_TAPS, SINC_OVERSAMPLING, k->kaiserBeta, k->sincCutoff))
-			goto outOfMemory;
-
-		if (!calcPolyphaseSincLUT(fSinc16[i], SINC16_TAPS, SINC_OVERSAMPLING, k->kaiserBeta, k->sincCutoff))
-			goto outOfMemory;
-		
-		// store inverted copy of first phase after calculated data (for interpolation wrap-around)
-
-		for (int32_t j = 0; j < SINC8_TAPS; j++)
-			fSinc8[i][(SINC_OVERSAMPLING*SINC8_TAPS)+j] = fSinc8[i][(SINC8_TAPS-1)-j];
-
-		for (int32_t j = 0; j < SINC16_TAPS; j++)
-			fSinc16[i][(SINC_OVERSAMPLING*SINC16_TAPS)+j] = fSinc16[i][(SINC16_TAPS-1)-j];
+		{
+			showErrorMsgBox("Not enough memory!");
+			return false; // potentially allocated memory is free'd up later
+		}
 	}
 
 	return true;
-
-outOfMemory:
-	showErrorMsgBox("Not enough memory!");
-	return false; // potentially allocated memory is free'd up later
 }
 
 void freeWindowedSincTables(void)
