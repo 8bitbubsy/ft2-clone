@@ -8,14 +8,13 @@
 	const uint32_t color = video.palette[PAL_PATTEXT]; \
 	uint32_t width = sx + w; \
 	int32_t sample, position = s->position; \
-	uint64_t positionFrac = s->positionFrac;
+	uint64_t positionFrac = s->positionFrac; \
+	const int16_t scaledVol = ((((1 << SCOPE_EXTRA_VOL_BITS) * SCOPE_HEIGHT) * s->volume255) + (255/2)) / 255;
 
 #define SCOPE_INIT_PINGPONG \
-	const uint32_t color = video.palette[PAL_PATTEXT]; \
-	uint32_t width = sx + w; \
-	int32_t sample, actualPos, position = s->position; \
-	uint64_t positionFrac = s->positionFrac; \
-	bool samplingBackwards = s->samplingBackwards;
+	SCOPE_INIT \
+	int32_t actualPos; \
+	bool samplingBackwards = s->samplingBackwards; \
 
 #define LINED_SCOPE_INIT \
 	SCOPE_INIT \
@@ -102,7 +101,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION8(frac) \
 	} \
-	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
+	sample = (sample * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS);
 
 #define INTERPOLATE_SMP16(pos, frac) \
 	const int16_t *s16 = s->base16 + pos; \
@@ -118,7 +117,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION16(frac) \
 	} \
-	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
+	sample = (sample * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS);
 
 #define INTERPOLATE_SMP8_LOOP(pos, frac) \
 	const int8_t *s8 = s->base8 + pos; \
@@ -134,7 +133,7 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, frac) \
 	} \
-	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
+	sample = (sample * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS);
 
 #define INTERPOLATE_SMP16_LOOP(pos, frac) \
 	const int16_t *s16 = s->base16 + pos; \
@@ -150,17 +149,17 @@
 	{ \
 		CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, frac) \
 	} \
-	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
+	sample = (sample * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS);
 
 #define SCOPE_GET_SMP8 \
 	if (s->active) \
-		sample = (s->base8[position] * s->volume) >> (8+SCOPE_EXTRA_VOL_BITS); \
+		sample = (s->base8[position] * scaledVol) >> (8+SCOPE_EXTRA_VOL_BITS); \
 	else \
 		sample = 0;
 
 #define SCOPE_GET_SMP16 \
 	if (s->active) \
-		sample = (s->base16[position] * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS); \
+		sample = (s->base16[position] * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS); \
 	else \
 		sample = 0;
 
@@ -168,7 +167,7 @@
 	if (s->active) \
 	{ \
 		GET_PINGPONG_POSITION \
-		sample = (s->base8[actualPos] * s->volume) >> (8+SCOPE_EXTRA_VOL_BITS); \
+		sample = (s->base8[actualPos] * scaledVol) >> (8+SCOPE_EXTRA_VOL_BITS); \
 	} \
 	else \
 	{ \
@@ -179,7 +178,7 @@
 	if (s->active) \
 	{ \
 		GET_PINGPONG_POSITION \
-		sample = (s->base16[actualPos] * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS); \
+		sample = (s->base16[actualPos] * scaledVol) >> (16+SCOPE_EXTRA_VOL_BITS); \
 	} \
 	else \
 	{ \

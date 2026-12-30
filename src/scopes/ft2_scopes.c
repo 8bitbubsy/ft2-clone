@@ -430,7 +430,7 @@ void drawScopes(void)
 		}
 
 		volatile scope_t s = scope[i]; // cache scope to lower thread race condition issues
-		if (s.active && s.volume > 0 && !audio.locked)
+		if (s.active && s.volume255 > 0 && !audio.locked)
 		{
 			// scope is active
 			scope[i].wasCleared = false;
@@ -489,7 +489,7 @@ void handleScopesFromChQueue(chSyncData_t *chSyncData, uint8_t *scopeUpdateStatu
 		const uint8_t status = scopeUpdateStatus[i];
 
 		if (status & CS_UPDATE_VOL)
-			sc->volume = ((((1 << SCOPE_EXTRA_VOL_BITS) * SCOPE_HEIGHT) * ch->volume255) + (255/2)) / 255;
+			sc->volume255 = ch->volume255;
 
 		if (status & CF_UPDATE_PERIOD)
 		{

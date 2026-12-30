@@ -33,8 +33,7 @@ typedef struct scope_t
 	const int8_t *base8;
 	const int16_t *base16;
 	bool wasCleared, sample16Bit, samplingBackwards, hasLooped;
-	uint8_t loopType;
-	int16_t volume;
+	uint8_t loopType, volume255;
 	int32_t loopStart, loopLength, loopEnd, sampleEnd, position;
 	uint64_t drawDelta;
 	uint64_t delta, positionFrac;
