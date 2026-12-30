@@ -61,8 +61,7 @@ typedef struct
 	const int8_t *base8, *revBase8;
 	const int16_t *base16, *revBase16;
 	bool active, samplingBackwards, isFadeOutVoice, hasLooped;
-	uint8_t mixFuncOffset, panning, loopType;
-	uint16_t scopeVolume;
+	uint8_t mixFuncOffset, panning, loopType, volume255;
 	int32_t position, sampleEnd, loopStart, loopLength;
 	uint32_t volumeRampLength;
 	uint64_t positionFrac, delta, scopeDelta;

@@ -13,6 +13,7 @@
 
 #define SCOPE_HEIGHT 36
 
+#define SCOPE_EXTRA_VOL_BITS 9 /* max for signed 32-bit mul result */
 #define SCOPE_FRAC_BITS 32
 #define SCOPE_FRAC_SCALE ((int64_t)1 << SCOPE_FRAC_BITS)
 #define SCOPE_FRAC_MASK (SCOPE_FRAC_SCALE-1)
@@ -33,10 +34,10 @@ typedef struct scope_t
 	const int16_t *base16;
 	bool wasCleared, sample16Bit, samplingBackwards, hasLooped;
 	uint8_t loopType;
+	int16_t volume;
 	int32_t loopStart, loopLength, loopEnd, sampleEnd, position;
 	uint64_t drawDelta;
 	uint64_t delta, positionFrac;
-	float fVolume;
 
 	// if (loopEnabled && hasLooped && samplingPos <= loopStart+MAX_LEFT_TAPS) readFixedTapsFromThisPointer();
 	const int8_t *leftEdgeTaps8;

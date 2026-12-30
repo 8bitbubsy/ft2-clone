@@ -8,16 +8,14 @@
 	const uint32_t color = video.palette[PAL_PATTEXT]; \
 	uint32_t width = sx + w; \
 	int32_t sample, position = s->position; \
-	uint64_t positionFrac = s->positionFrac; \
-	float fSample; \
+	uint64_t positionFrac = s->positionFrac;
 
 #define SCOPE_INIT_PINGPONG \
 	const uint32_t color = video.palette[PAL_PATTEXT]; \
 	uint32_t width = sx + w; \
 	int32_t sample, actualPos, position = s->position; \
 	uint64_t positionFrac = s->positionFrac; \
-	bool samplingBackwards = s->samplingBackwards; \
-	float fSample; \
+	bool samplingBackwards = s->samplingBackwards;
 
 #define LINED_SCOPE_INIT \
 	SCOPE_INIT \
@@ -29,85 +27,68 @@
 	int32_t smpY1, smpY2; \
 	width--;
 
-/* Note: Sample data already has fixed tap samples before and at the end
-** of the sample/loop, so that out-of-bounds reads get the correct sample
-** tap data.
-*/
-
-
 /* ----------------------------------------------------------------------- */
 /*                            NO INTERPOLATION                             */
 /* ----------------------------------------------------------------------- */
 
 #define NO_INTERPOLATION8 \
-	fSample = s8[0] * (float)(1.0 / 128.0);
+	sample = s8[0] << 8;
 
 #define NO_INTERPOLATION16 \
-	fSample = s16[0] * (float)(1.0 / 32768.0);
-
+	sample = s16[0];
 
 /* ----------------------------------------------------------------------- */
 /*                      2-POINT LINEAR INTERPOLATION                       */
 /* ----------------------------------------------------------------------- */
 
-#define LINEAR_INTERPOLATION(s, f, smpBits) \
-{ \
-	const int32_t frac31 = (uint32_t)(f) >> (SCOPE_FRAC_BITS-31); \
-	const float x = (float)frac31 * (float)(1.0 / (1UL << 31)); \
-	const float p1 = s[0], p2 = s[1]; \
-	\
-	fSample = (p1 + ((p2 - p1) * x)) * (float)(1.0 / (1 << (smpBits-1))); \
-}
+#define LINEAR_INTERPOLATION8(frac) \
+	const int32_t f = (frac) >> (SCOPE_FRAC_BITS-15); \
+	sample = (s8[0] << 8) + ((((s8[1] - s8[0]) << 8) * f) >> 15);
 
-#define LINEAR_INTERPOLATION8(f) \
-	LINEAR_INTERPOLATION(s8, f, 8)
-
-#define LINEAR_INTERPOLATION16(f) \
-	LINEAR_INTERPOLATION(s16, f, 16)
-
+#define LINEAR_INTERPOLATION16(frac) \
+	const int32_t f = (frac) >> (SCOPE_FRAC_BITS-15); \
+	sample = s16[0] + (((s16[1] - s16[0]) * f) >> 15);
 
 /* ----------------------------------------------------------------------- */
 /*           4-POINT CUBIC B-SPLINE INTERPOLATION (no overshoot)           */
 /* ----------------------------------------------------------------------- */
 
-#define CUBIC_BSPLINE_INTERPOLATION(s, f, smpBits) \
+/* Note: Sample data already has fixed tap samples before and at the end
+** of the sample/loop, so that out-of-bounds reads get the correct sample
+** tap data.
+*/
+
+#define SCOPE_FSHIFT (SCOPE_FRAC_BITS-SCOPE_INTRP_PHASES_BITS)
+
+#define CUBIC_BSPLINE_INTERPOLATION(s, frac, smpBits) \
 { \
-	const int32_t frac31 = (uint32_t)(f) >> (SCOPE_FRAC_BITS-31); \
-	const float x = (float)frac31 * (float)(1.0 / (1UL << 31)); \
-	const float p1 = s[-1], p2 = s[0], p3 = s[1], p4 = s[2]; \
-	\
-	const float b = ((p1 + p3) * 0.5f) - p2; \
-	const float c = (p3 - p1) * 0.5f; \
-	const float d = (b * (1.0f / 3.0f)) + p2; \
-	const float a = ((p4 - p1) * (1.0f / 6.0f)) + ((p2 - p3) * 0.5f); \
-	\
-	fSample = (((a * x + b) * x + c) * x + d) * (float)(1.0 / (1 << (smpBits-1))); \
+	const int32_t roundedFrac = (((frac) >> (SCOPE_FSHIFT-1)) + 1) >> 1; \
+	const int16_t *t = scopeIntrpLUT + (roundedFrac << SCOPE_INTRP_WIDTH_BITS); \
+	sample = ((s[-1] * t[0]) + \
+	          ( s[0] * t[1]) + \
+	          ( s[1] * t[2]) + \
+	          ( s[2] * t[3])) >> (SCOPE_INTRP_SCALE_BITS-(16-smpBits)); \
 }
 
-#define CUBIC_BSPLINE_INTERPOLATION8(f) \
-	CUBIC_BSPLINE_INTERPOLATION(s8, f, 8)
+#define CUBIC_BSPLINE_INTERPOLATION8(frac) \
+	CUBIC_BSPLINE_INTERPOLATION(s8, frac, 8)
 
-#define CUBIC_BSPLINE_INTERPOLATION16(f) \
-	CUBIC_BSPLINE_INTERPOLATION(s16, f, 16)
+#define CUBIC_BSPLINE_INTERPOLATION16(frac) \
+	CUBIC_BSPLINE_INTERPOLATION(s16, frac, 16)
 
-#define CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, f) \
+#define CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, frac) \
 	if (s->hasLooped && pos <= s->loopStart+MAX_LEFT_TAPS) \
 		s8 = s->leftEdgeTaps8 + (pos - s->loopStart); \
 	\
-	CUBIC_BSPLINE_INTERPOLATION(s8, f, 8) \
+	CUBIC_BSPLINE_INTERPOLATION(s8, frac, 8)
 
-#define CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, f) \
+#define CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, frac) \
 	if (s->hasLooped && pos <= s->loopStart+MAX_LEFT_TAPS) \
 		s16 = s->leftEdgeTaps16 + (pos - s->loopStart); \
 	\
-	CUBIC_BSPLINE_INTERPOLATION(s16, f, 16) \
+	CUBIC_BSPLINE_INTERPOLATION(s16, frac, 16)
 
-/* Note:
-** floorf() is needed for proper negative rounding, or else
-** the scopes will not look correct.
-*/
-
-#define INTERPOLATE_SMP8(pos, f) \
+#define INTERPOLATE_SMP8(pos, frac) \
 	const int8_t *s8 = s->base8 + pos; \
 	if (config.interpolation == INTERPOLATION_DISABLED) \
 	{ \
@@ -115,15 +96,15 @@
 	} \
 	else if (config.interpolation == INTERPOLATION_LINEAR) \
 	{ \
-		LINEAR_INTERPOLATION8(f) \
+		LINEAR_INTERPOLATION8(frac) \
 	} \
 	else \
 	{ \
-		CUBIC_BSPLINE_INTERPOLATION8(f) \
+		CUBIC_BSPLINE_INTERPOLATION8(frac) \
 	} \
-	sample = (int32_t)floorf(fSample * s->fVolume);
+	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
 
-#define INTERPOLATE_SMP16(pos, f) \
+#define INTERPOLATE_SMP16(pos, frac) \
 	const int16_t *s16 = s->base16 + pos; \
 	if (config.interpolation == INTERPOLATION_DISABLED) \
 	{ \
@@ -131,15 +112,15 @@
 	} \
 	else if (config.interpolation == INTERPOLATION_LINEAR) \
 	{ \
-		LINEAR_INTERPOLATION16(f) \
+		LINEAR_INTERPOLATION16(frac) \
 	} \
 	else \
 	{ \
-		CUBIC_BSPLINE_INTERPOLATION16(f) \
+		CUBIC_BSPLINE_INTERPOLATION16(frac) \
 	} \
-	sample = (int32_t)floorf(fSample * s->fVolume);
+	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
 
-#define INTERPOLATE_SMP8_LOOP(pos, f) \
+#define INTERPOLATE_SMP8_LOOP(pos, frac) \
 	const int8_t *s8 = s->base8 + pos; \
 	if (config.interpolation == INTERPOLATION_DISABLED) \
 	{ \
@@ -147,15 +128,15 @@
 	} \
 	else if (config.interpolation == INTERPOLATION_LINEAR) \
 	{ \
-		LINEAR_INTERPOLATION8(f) \
+		LINEAR_INTERPOLATION8(frac) \
 	} \
 	else \
 	{ \
-		CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, f) \
+		CUBIC_BSPLINE_INTERPOLATION8_LOOP(pos, frac) \
 	} \
-	sample = (int32_t)floorf(fSample * s->fVolume);
+	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
 
-#define INTERPOLATE_SMP16_LOOP(pos, f) \
+#define INTERPOLATE_SMP16_LOOP(pos, frac) \
 	const int16_t *s16 = s->base16 + pos; \
 	if (config.interpolation == INTERPOLATION_DISABLED) \
 	{ \
@@ -163,42 +144,31 @@
 	} \
 	else if (config.interpolation == INTERPOLATION_LINEAR) \
 	{ \
-		LINEAR_INTERPOLATION16(f) \
+		LINEAR_INTERPOLATION16(frac) \
 	} \
 	else \
 	{ \
-		CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, f) \
+		CUBIC_BSPLINE_INTERPOLATION16_LOOP(pos, frac) \
 	} \
-	sample = (int32_t)floorf(fSample * s->fVolume);
+	sample = (sample * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS);
 
 #define SCOPE_GET_SMP8 \
 	if (s->active) \
-	{ \
-		fSample = s->base8[position] * (float)(1.0 / 128.0); \
-		sample = (int32_t)floorf(fSample * s->fVolume); \
-	} \
+		sample = (s->base8[position] * s->volume) >> (8+SCOPE_EXTRA_VOL_BITS); \
 	else \
-	{ \
-		sample = 0; \
-	}
+		sample = 0;
 
 #define SCOPE_GET_SMP16 \
 	if (s->active) \
-	{ \
-		fSample = s->base16[position] * (float)(1.0 / 32768.0); \
-		sample = (int32_t)floorf(fSample * s->fVolume); \
-	} \
+		sample = (s->base16[position] * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS); \
 	else \
-	{ \
-		sample = 0; \
-	}
+		sample = 0;
 
 #define SCOPE_GET_SMP8_PINGPONG \
 	if (s->active) \
 	{ \
 		GET_PINGPONG_POSITION \
-		fSample = s->base8[actualPos] * (float)(1.0 / 128.0); \
-		sample = (int32_t)floorf(fSample * s->fVolume); \
+		sample = (s->base8[actualPos] * s->volume) >> (8+SCOPE_EXTRA_VOL_BITS); \
 	} \
 	else \
 	{ \
@@ -209,8 +179,7 @@
 	if (s->active) \
 	{ \
 		GET_PINGPONG_POSITION \
-		fSample = s->base16[actualPos] * (float)(1.0 / 32768.0); \
-		sample = (int32_t)floorf(fSample * s->fVolume); \
+		sample = (s->base16[actualPos] * s->volume) >> (16+SCOPE_EXTRA_VOL_BITS); \
 	} \
 	else \
 	{ \
