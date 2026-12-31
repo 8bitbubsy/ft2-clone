@@ -10,7 +10,7 @@
 **       (Note: Mixing macros can be found in ft2_mix_macros.h)
 **
 ** Specifications:
-** - Interpolation: None, 2-tap linear, 3-tap quadratic spline, 4-tap cubic spline, 8-tap/16-tap windowed-sinc
+** - Interpolation: None, 2-tap linear, 3-tap Lagrange, 4-tap cubic spline, 8-tap/16-tap windowed-sinc
 ** - FT2-styled linear volume ramping (can be turned off)
 ** - 32.32 fixed-point precision for resampling delta/position
 ** - 32-bit floating-point precision for mixing and interpolation
@@ -568,7 +568,7 @@ static void mix8bPingpongLoopCIntrp(voice_t *v, uint32_t bufferPos, uint32_t num
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bNoLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *smpPtr;
 	float fSample, *fMixBufferL, *fMixBufferR;
@@ -588,7 +588,7 @@ static void mix8bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSample
 
 		for (i = 0; i < samplesToMix; i++)
 		{
-			RENDER_8BIT_SMP_QINTRP
+			RENDER_8BIT_SMP_L3INTRP
 			INC_POS
 		}
 
@@ -598,7 +598,7 @@ static void mix8bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSample
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *smpPtr;
 	int8_t *smpTapPtr;
@@ -622,7 +622,7 @@ static void mix8bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP_TAP_FIX
+				RENDER_8BIT_SMP_L3INTRP_TAP_FIX
 				INC_POS
 			}
 		}
@@ -630,7 +630,7 @@ static void mix8bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP
+				RENDER_8BIT_SMP_L3INTRP
 				INC_POS
 			}
 		}
@@ -641,7 +641,7 @@ static void mix8bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bPingpongLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *revBase, *smpPtr;
 	int8_t *smpTapPtr;
@@ -666,7 +666,7 @@ static void mix8bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t num
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP_TAP_FIX
+				RENDER_8BIT_SMP_L3INTRP_TAP_FIX
 				INC_POS_PINGPONG
 			}
 		}
@@ -674,7 +674,7 @@ static void mix8bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t num
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP
+				RENDER_8BIT_SMP_L3INTRP
 				INC_POS_PINGPONG
 			}
 		}
@@ -1290,7 +1290,7 @@ static void mix8bRampPingpongLoopCIntrp(voice_t *v, uint32_t bufferPos, uint32_t
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bRampNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bRampNoLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *smpPtr;
 	float fSample, *fMixBufferL, *fMixBufferR;
@@ -1312,7 +1312,7 @@ static void mix8bRampNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSa
 
 		for (i = 0; i < samplesToMix; i++)
 		{
-			RENDER_8BIT_SMP_QINTRP
+			RENDER_8BIT_SMP_L3INTRP
 			VOLUME_RAMPING
 			INC_POS
 		}
@@ -1324,7 +1324,7 @@ static void mix8bRampNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSa
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bRampLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bRampLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *smpPtr;
 	int8_t *smpTapPtr;
@@ -1350,7 +1350,7 @@ static void mix8bRampLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamp
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP_TAP_FIX
+				RENDER_8BIT_SMP_L3INTRP_TAP_FIX
 				VOLUME_RAMPING
 				INC_POS
 			}
@@ -1359,7 +1359,7 @@ static void mix8bRampLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamp
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP
+				RENDER_8BIT_SMP_L3INTRP
 				VOLUME_RAMPING
 				INC_POS
 			}
@@ -1372,7 +1372,7 @@ static void mix8bRampLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamp
 	SET_BACK_MIXER_POS
 }
 
-static void mix8bRampPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix8bRampPingpongLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int8_t *base, *revBase, *smpPtr;
 	int8_t *smpTapPtr;
@@ -1399,7 +1399,7 @@ static void mix8bRampPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP_TAP_FIX
+				RENDER_8BIT_SMP_L3INTRP_TAP_FIX
 				VOLUME_RAMPING
 				INC_POS_PINGPONG
 			}
@@ -1408,7 +1408,7 @@ static void mix8bRampPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_8BIT_SMP_QINTRP
+				RENDER_8BIT_SMP_L3INTRP
 				VOLUME_RAMPING
 				INC_POS_PINGPONG
 			}
@@ -1964,7 +1964,7 @@ static void mix16bPingpongLoopCIntrp(voice_t *v, uint32_t bufferPos, uint32_t nu
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bNoLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *smpPtr;
 	float fSample, *fMixBufferL, *fMixBufferR;
@@ -1984,7 +1984,7 @@ static void mix16bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSampl
 
 		for (i = 0; i < samplesToMix; i++)
 		{
-			RENDER_16BIT_SMP_QINTRP
+			RENDER_16BIT_SMP_L3INTRP
 			INC_POS
 		}
 
@@ -1994,7 +1994,7 @@ static void mix16bNoLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSampl
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *smpPtr;
 	int16_t *smpTapPtr;
@@ -2018,7 +2018,7 @@ static void mix16bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP_TAP_FIX
+				RENDER_16BIT_SMP_L3INTRP_TAP_FIX
 				INC_POS
 			}
 		}
@@ -2026,7 +2026,7 @@ static void mix16bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP
+				RENDER_16BIT_SMP_L3INTRP
 				INC_POS
 			}
 		}
@@ -2037,7 +2037,7 @@ static void mix16bLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bPingpongLoopL3Intrp(voice_t *v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *revBase, *smpPtr;
 	int16_t *smpTapPtr;
@@ -2062,7 +2062,7 @@ static void mix16bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t nu
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP_TAP_FIX
+				RENDER_16BIT_SMP_L3INTRP_TAP_FIX
 				INC_POS_PINGPONG
 			}
 		}
@@ -2070,7 +2070,7 @@ static void mix16bPingpongLoopQIntrp(voice_t *v, uint32_t bufferPos, uint32_t nu
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP
+				RENDER_16BIT_SMP_L3INTRP
 				INC_POS_PINGPONG
 			}
 		}
@@ -2686,7 +2686,7 @@ static void mix16bRampPingpongLoopCIntrp(voice_t *v, uint32_t bufferPos, uint32_
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bRampNoLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bRampNoLoopL3Intrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *smpPtr;
 	float fSample, *fMixBufferL, *fMixBufferR;
@@ -2708,7 +2708,7 @@ static void mix16bRampNoLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numS
 
 		for (i = 0; i < samplesToMix; i++)
 		{
-			RENDER_16BIT_SMP_QINTRP
+			RENDER_16BIT_SMP_L3INTRP
 			VOLUME_RAMPING
 			INC_POS
 		}
@@ -2720,7 +2720,7 @@ static void mix16bRampNoLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numS
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bRampLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bRampLoopL3Intrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *smpPtr;
 	int16_t *smpTapPtr;
@@ -2746,7 +2746,7 @@ static void mix16bRampLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSam
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP_TAP_FIX
+				RENDER_16BIT_SMP_L3INTRP_TAP_FIX
 				VOLUME_RAMPING
 				INC_POS
 			}
@@ -2755,7 +2755,7 @@ static void mix16bRampLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSam
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP
+				RENDER_16BIT_SMP_L3INTRP
 				VOLUME_RAMPING
 				INC_POS
 			}
@@ -2768,7 +2768,7 @@ static void mix16bRampLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSam
 	SET_BACK_MIXER_POS
 }
 
-static void mix16bRampPingpongLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
+static void mix16bRampPingpongLoopL3Intrp(voice_t* v, uint32_t bufferPos, uint32_t numSamples)
 {
 	const int16_t *base, *revBase, *smpPtr;
 	int16_t *smpTapPtr;
@@ -2795,7 +2795,7 @@ static void mix16bRampPingpongLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP_TAP_FIX
+				RENDER_16BIT_SMP_L3INTRP_TAP_FIX
 				VOLUME_RAMPING
 				INC_POS_PINGPONG
 			}
@@ -2804,7 +2804,7 @@ static void mix16bRampPingpongLoopQIntrp(voice_t* v, uint32_t bufferPos, uint32_
 		{
 			for (i = 0; i < samplesToMix; i++)
 			{
-				RENDER_16BIT_SMP_QINTRP
+				RENDER_16BIT_SMP_L3INTRP
 				VOLUME_RAMPING
 				INC_POS_PINGPONG
 			}
@@ -2840,9 +2840,9 @@ const mixFunc mixFuncTab[] =
 	(mixFunc)mix8bNoLoopCIntrp,
 	(mixFunc)mix8bLoopCIntrp,
 	(mixFunc)mix8bPingpongLoopCIntrp,
-	(mixFunc)mix8bNoLoopQIntrp,
-	(mixFunc)mix8bLoopQIntrp,
-	(mixFunc)mix8bPingpongLoopQIntrp,
+	(mixFunc)mix8bNoLoopL3Intrp,
+	(mixFunc)mix8bLoopL3Intrp,
+	(mixFunc)mix8bPingpongLoopL3Intrp,
 
 	// 16-bit
 	(mixFunc)mix16bNoLoop,
@@ -2860,9 +2860,9 @@ const mixFunc mixFuncTab[] =
 	(mixFunc)mix16bNoLoopCIntrp,
 	(mixFunc)mix16bLoopCIntrp,
 	(mixFunc)mix16bPingpongLoopCIntrp,
-	(mixFunc)mix16bNoLoopQIntrp,
-	(mixFunc)mix16bLoopQIntrp,
-	(mixFunc)mix16bPingpongLoopQIntrp,
+	(mixFunc)mix16bNoLoopL3Intrp,
+	(mixFunc)mix16bLoopL3Intrp,
+	(mixFunc)mix16bPingpongLoopL3Intrp,
 
 	// volume ramping
 
@@ -2882,9 +2882,9 @@ const mixFunc mixFuncTab[] =
 	(mixFunc)mix8bRampNoLoopCIntrp,
 	(mixFunc)mix8bRampLoopCIntrp,
 	(mixFunc)mix8bRampPingpongLoopCIntrp,
-	(mixFunc)mix8bRampNoLoopQIntrp,
-	(mixFunc)mix8bRampLoopQIntrp,
-	(mixFunc)mix8bRampPingpongLoopQIntrp,
+	(mixFunc)mix8bRampNoLoopL3Intrp,
+	(mixFunc)mix8bRampLoopL3Intrp,
+	(mixFunc)mix8bRampPingpongLoopL3Intrp,
 
 	// 16-bit
 	(mixFunc)mix16bRampNoLoop,
@@ -2902,7 +2902,7 @@ const mixFunc mixFuncTab[] =
 	(mixFunc)mix16bRampNoLoopCIntrp,
 	(mixFunc)mix16bRampLoopCIntrp,
 	(mixFunc)mix16bRampPingpongLoopCIntrp,
-	(mixFunc)mix16bRampNoLoopQIntrp,
-	(mixFunc)mix16bRampLoopQIntrp,
-	(mixFunc)mix16bRampPingpongLoopQIntrp
+	(mixFunc)mix16bRampNoLoopL3Intrp,
+	(mixFunc)mix16bRampLoopL3Intrp,
+	(mixFunc)mix16bRampPingpongLoopL3Intrp
 };

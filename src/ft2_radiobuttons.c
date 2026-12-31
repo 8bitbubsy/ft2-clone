@@ -88,8 +88,8 @@ radioButton_t radioButtons[NUM_RADIOBUTTONS] =
 	//x,   y,   w,   group,                               funcOnUp
 	{ 390,  75, 109, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpDisabled },
 	{ 390,  89,  91, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpLinear },
-	{ 390, 103, 110, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpQuadratic },
-	{ 390, 117,  86, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpCubic },
+	{ 390, 103, 125, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpLagrange },
+	{ 390, 117, 102, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpCubic },
 	{ 390, 131,  95, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpSinc8 },
 	{ 390, 145, 102, RB_GROUP_CONFIG_AUDIO_INTERPOLATION, rbConfigAudioIntrpSinc16 },
 

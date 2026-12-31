@@ -830,12 +830,12 @@ Fasttracker II. Not a particularly good option, but may be nostalgic
 to a lot of people, including those that used a Gravis Ultrasound
 sound card.
 
->@X052@C001Quadratic spline:
->@X060@C0023-point quadratic spline interpolation. A step up from linear, but not
+>@X052@C001Lagrange (3 point):
+>@X060@C0023-point Lagrange interpolation. A step up from linear, but not
 as good as cubic spline interpolation.
 
->@X052@C001Cubic spline:
->@X060@C0024-point cubic Hermite spline interpolation. A good trade-off between
+>@X052@C001Cubic (4 point):
+>@X060@C0024-point cubic spline (Hermite) interpolation. A good trade-off between
 sharpness and "fun listening" for lo-fi samples.
 >A pretty solid option if you play a wide selection of modules.
 
@@ -843,8 +843,8 @@ sharpness and "fun listening" for lo-fi samples.
 >@X060@C0028-point sinc interpolation with a Kaiser-Bessel window. If you mainly
 use hi-fi samples (or play XMs with hi-fi samples), then this may be
 a good option. It's a high quality interpolator. However, it may kill
-the fun of listening to lo-fi modules, as they may sound very dull
-and colored.
+the fun of listening to lo-fi modules, as they may sound dull and
+filtered.
 >
 >@X052@C001Sinc (16 point):
 >@X060@C002Same as above, but with 16 points (better quality). This means less

@@ -9,7 +9,7 @@
 #include "ft2_scope_macros.h"
 
 /* 4-point cubic B-spline interpolation LUT (no overshoot).
-** Used on the scopes when using quadratic/cubic/sinc mixing interpolation.
+** Used on the scopes when using Lagrange/cubic/sinc mixing interpolation.
 **
 ** Phases: 64 (+1 for rounded-frac look-up guard)
 ** Summed tap scale: 32768

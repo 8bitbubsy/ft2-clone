@@ -132,10 +132,10 @@
 
 
 /* ----------------------------------------------------------------------- */
-/*                 3-POINT QUADRATIC SPLINE INTERPOLATION                  */
+/*                     3-POINT LAGRANGE INTERPOLATION                      */
 /* ----------------------------------------------------------------------- */
 
-#define QUADRATIC_SPLINE_INTERPOLATION(s, f, smpBits) \
+#define LAGRANGE_INTERPOLATION(s, f, smpBits) \
 { \
 	const int32_t frac31 = (uint32_t)f >> (MIXER_FRAC_BITS-31); \
 	const float x = (float)frac31 * (float)(1.0 / (1UL << 31)); \
@@ -147,22 +147,22 @@
 	fSample = ((a * x + b) * x + p2) * (float)(1.0 / (1 << (smpBits-1))); \
 }
 
-#define RENDER_8BIT_SMP_QINTRP \
-	QUADRATIC_SPLINE_INTERPOLATION(smpPtr, positionFrac, 8) \
+#define RENDER_8BIT_SMP_L3INTRP \
+	LAGRANGE_INTERPOLATION(smpPtr, positionFrac, 8) \
 	MIX_SAMPLE
 
-#define RENDER_16BIT_SMP_QINTRP \
-	QUADRATIC_SPLINE_INTERPOLATION(smpPtr, positionFrac, 16) \
+#define RENDER_16BIT_SMP_L3INTRP \
+	LAGRANGE_INTERPOLATION(smpPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
-#define RENDER_8BIT_SMP_QINTRP_TAP_FIX \
+#define RENDER_8BIT_SMP_L3INTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int8_t *)&v->leftEdgeTaps8[(int32_t)(smpPtr-loopStartPtr)] : (int8_t *)smpPtr; \
-	QUADRATIC_SPLINE_INTERPOLATION(smpTapPtr, positionFrac, 8) \
+	LAGRANGE_INTERPOLATION(smpTapPtr, positionFrac, 8) \
 	MIX_SAMPLE
 
-#define RENDER_16BIT_SMP_QINTRP_TAP_FIX \
+#define RENDER_16BIT_SMP_L3INTRP_TAP_FIX \
 	smpTapPtr = (smpPtr <= leftEdgePtr) ? (int16_t *)&v->leftEdgeTaps16[(int32_t)(smpPtr-loopStartPtr)] : (int16_t *)smpPtr; \
-	QUADRATIC_SPLINE_INTERPOLATION(smpTapPtr, positionFrac, 16) \
+	LAGRANGE_INTERPOLATION(smpTapPtr, positionFrac, 16) \
 	MIX_SAMPLE
 
 

@@ -303,7 +303,7 @@ static void voiceTrigger(int32_t ch, sample_t *s, int32_t position)
 		v->leftEdgeTaps8 = s->leftEdgeTapSamples8 + MAX_LEFT_TAPS;
 	}
 
-	v->hasLooped = false; // for interpolators whose tap offset can be negative (quadratic/cubic/sinc)
+	v->hasLooped = false; // for interpolators whose tap offset can be negative (Lagrange/cubic/sinc)
 	v->samplingBackwards = false;
 	v->loopType = loopType;
 	v->sampleEnd = (loopType == LOOP_DISABLED) ? length : loopEnd;

@@ -837,8 +837,8 @@ void setConfigAudioRadioButtonStates(void) // accessed by other .c files
 		tmpID = RB_CONFIG_AUDIO_INTRP_SINC16;
 	else if (config.interpolation == INTERPOLATION_CUBIC)
 		tmpID = RB_CONFIG_AUDIO_INTRP_CUBIC;
-	else if (config.interpolation == INTERPOLATION_QUADRATIC)
-		tmpID = RB_CONFIG_AUDIO_INTRP_QUADRATIC;
+	else if (config.interpolation == INTERPOLATION_LAGRANGE)
+		tmpID = RB_CONFIG_AUDIO_INTRP_LAGRANGE;
 	else
 		tmpID = RB_CONFIG_AUDIO_INTRP_SINC8; // default case
 
@@ -1175,8 +1175,8 @@ void showConfigScreen(void)
 
 			textOutShadow(406,  76, PAL_FORGRND, PAL_DSKTOP2, "No interpolation");
 			textOutShadow(406,  90, PAL_FORGRND, PAL_DSKTOP2, "Linear (FT2)");
-			textOutShadow(406, 104, PAL_FORGRND, PAL_DSKTOP2, "Quadratic spline");
-			textOutShadow(406, 118, PAL_FORGRND, PAL_DSKTOP2, "Cubic spline");
+			textOutShadow(406, 104, PAL_FORGRND, PAL_DSKTOP2, "Lagrange (3 point)");
+			textOutShadow(406, 118, PAL_FORGRND, PAL_DSKTOP2, "Cubic (4 point)");
 			textOutShadow(406, 132, PAL_FORGRND, PAL_DSKTOP2, "Sinc (8 point)");
 			textOutShadow(406, 146, PAL_FORGRND, PAL_DSKTOP2, "Sinc (16 point)");
 			textOutShadow(406, 160, PAL_FORGRND, PAL_DSKTOP2, "More precise BPM");
@@ -1634,11 +1634,11 @@ void rbConfigAudioIntrpLinear(void)
 	checkRadioButton(RB_CONFIG_AUDIO_INTRP_LINEAR);
 }
 
-void rbConfigAudioIntrpQuadratic(void)
+void rbConfigAudioIntrpLagrange(void)
 {
-	config.interpolation = INTERPOLATION_QUADRATIC;
+	config.interpolation = INTERPOLATION_LAGRANGE;
 	audioSetInterpolationType(config.interpolation);
-	checkRadioButton(RB_CONFIG_AUDIO_INTRP_QUADRATIC);
+	checkRadioButton(RB_CONFIG_AUDIO_INTRP_LAGRANGE);
 }
 
 void rbConfigAudioIntrpCubic(void)
