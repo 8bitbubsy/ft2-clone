@@ -224,16 +224,17 @@
 	\
 	const float *fSinc = v->fSincLUT + (phaseInt << NUM_TAPS_BITS); \
 	\
-	float fSum1 = 0.0f, fSum2 = 0.0f; \
+	float fSum = 0.0f; \
 	for (int32_t tap = 0; tap < NUM_TAPS; tap++) \
 	{ \
-		const float fS = s[tap-((NUM_TAPS/2)-1)]; \
-		fSum1 += fS * fSinc[tap]; \
-		fSum2 += fS * fSinc[NUM_TAPS + tap]; /* next phase */ \
+		const float fY1 = fSinc[tap]; \
+		const float fY2 = fSinc[NUM_TAPS+tap]; /* next phase */ \
+		\
+		/* do linear interpolation between phases */ \
+		fSum += s[tap-((NUM_TAPS/2)-1)] * (fY1 + ((fY2 - fY1) * fPhaseFrac)); \
 	} \
 	\
-	/* do linear interpolation between sums */ \
-	fSample = (fSum1 + ((fSum2 - fSum1) * fPhaseFrac)) * (float)(1.0 / (1 << (smpBits-1))); \
+	fSample = fSum * (float)(1.0 / (1 << (smpBits-1))); \
 }
 
 #define WSINC8_INTERPOLATION(s, f, smpBits) WSINC_INTRP(SINC8_TAPS, SINC8_TAPS_BITS, s, f, smpBits)
