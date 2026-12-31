@@ -61,8 +61,7 @@
 
 #define CUBIC_BSPLINE_INTERPOLATION(s, frac, smpBits) \
 { \
-	const int32_t roundedFrac = (((frac) >> (SCOPE_FSHIFT-1)) + 1) >> 1; \
-	const int16_t *t = scopeIntrpLUT + (roundedFrac << SCOPE_INTRP_WIDTH_BITS); \
+	const int16_t *t = scopeIntrpLUT + (((frac) >> SCOPE_FSHIFT) << SCOPE_INTRP_WIDTH_BITS); \
 	sample = ((s[-1] * t[0]) + \
 	          ( s[0] * t[1]) + \
 	          ( s[1] * t[2]) + \

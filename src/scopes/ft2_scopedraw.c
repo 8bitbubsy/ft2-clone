@@ -11,13 +11,13 @@
 /* 4-point cubic B-spline interpolation LUT (no overshoot).
 ** Used on the scopes when using Lagrange/cubic/sinc mixing interpolation.
 **
-** Phases: 64 (+1 for rounded-frac look-up guard)
+** Phases: 64
 ** Summed tap scale: 32768
-** LUT size: 520 bytes (fits nicely in L1 cache)
+** LUT size: 512 bytes (fits nicely in L1 cache)
 **
 ** Every phase sums exactly to 32768 for unity gain.
 */
-static const int16_t scopeIntrpLUT[SCOPE_INTRP_WIDTH * (SCOPE_INTRP_PHASES+1)] =
+static const int16_t scopeIntrpLUT[SCOPE_INTRP_WIDTH * SCOPE_INTRP_PHASES] =
 {
 	 5462, 21845,  5461,     0,  5209, 21838,  5721,     0,
 	 4965, 21814,  5989,     0,  4729, 21775,  6264,     0,
@@ -50,8 +50,7 @@ static const int16_t scopeIntrpLUT[SCOPE_INTRP_WIDTH * (SCOPE_INTRP_PHASES+1)] =
 	   11,  7733, 21365,  3659,     7,  7428, 21475,  3858,
 	    4,  7128, 21571,  4065,     3,  6833, 21653,  4279,
 	    2,  6545, 21721,  4500,     0,  6264, 21775,  4729,
-	    0,  5989, 21814,  4965,     0,  5721, 21838,  5209,
-	    0,  5462, 21845,  5461 // one extra phase needed
+	    0,  5989, 21814,  4965,     0,  5721, 21838,  5209
 };
 
 static inline void scopeLine(int32_t x, int32_t y1, int32_t y2, const uint32_t color)
