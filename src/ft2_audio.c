@@ -29,7 +29,7 @@
 static int32_t smpShiftValue;
 static uint32_t oldAudioFreq, tickTimeLenInt, randSeed = INITIAL_DITHER_SEED;
 static uint64_t tickTimeLenFrac;
-static float fSqrtPanningTable[256+1], fAudioNormalizeMul, fPrngStateL, fPrngStateR;
+static float fSqrtPanningTable[256+1], fAudioNormalizeMul, fLastPrngL, fLastPrngR;
 static voice_t voice[MAX_CHANNELS * 2];
 
 // globalized
@@ -384,7 +384,7 @@ void updateVoices(void)
 void resetAudioDither(void)
 {
 	randSeed = INITIAL_DITHER_SEED;
-	fPrngStateL = fPrngStateR = 0.0f;
+	fLastPrngL = fLastPrngR = 0.0f;
 }
 
 static inline int32_t random32(void)
@@ -407,16 +407,16 @@ static void sendSamples16BitStereo(void *stream, uint32_t sampleBlockLength)
 		// left channel - high-pass TPDF dither
 		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferL[i] * fAudioNormalizeMul;
-		fOut = fOut + (fPrng - fPrngStateL);
-		fPrngStateL = fPrng;
+		fOut += fPrng - fLastPrngL; // add dither
+		fLastPrngL = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
 		// right channel - high-pass TPDF dither
 		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
 		fOut = audio.fMixBufferR[i] * fAudioNormalizeMul;
-		fOut = fOut + (fPrng - fPrngStateR);
-		fPrngStateR = fPrng;
+		fOut += fPrng - fLastPrngR; // add dither
+		fLastPrngR = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
