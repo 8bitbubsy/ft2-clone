@@ -102,12 +102,18 @@ void setAudioAmp(int16_t amp, int16_t masterVol, bool bitDepth32Flag)
 {
 	amp = CLAMP(amp, 1, 32);
 	masterVol = CLAMP(masterVol, 0, 256);
+	const int32_t gain = amp * masterVol;
 
-	float fAmp = (amp * masterVol) / (32.0f * 256.0f);
-	if (!bitDepth32Flag)
-		fAmp *= 32768.0f;
-
-	fAudioNormalizeMul = fAmp;
+	if (bitDepth32Flag)
+	{
+		// 32-bit float
+		fAudioNormalizeMul = (float)(gain * (1.0 / (32.0 * 256.0)));
+	}
+	else
+	{
+		// 16-bit int
+		fAudioNormalizeMul = (float)(gain * (32768.0 / (32.0 * 256.0)));
+	}
 }
 
 void decreaseMasterVol(void)
@@ -230,7 +236,7 @@ static void voiceUpdateVolumes(int32_t i, uint8_t status)
 			const float fVolumeLDiff = 0.0f - f->fCurrVolumeL;
 			const float fVolumeRDiff = 0.0f - f->fCurrVolumeR;
 
-			f->volumeRampLength = audio.quickVolRampSamples; // 5ms
+			f->volumeRampLength = audio.quickVolRampSamples; // 5ms duration
 			const float fVolRampDuration = (float)f->volumeRampLength;
 
 			f->fVolumeLDelta = fVolumeLDiff / fVolRampDuration;
@@ -252,10 +258,16 @@ static void voiceUpdateVolumes(int32_t i, uint8_t status)
 		const float fVolumeLDiff = v->fTargetVolumeL - v->fCurrVolumeL;
 		const float fVolumeRDiff = v->fTargetVolumeR - v->fCurrVolumeR;
 
-		if (status & CS_USE_QUICK_VOLRAMP) // 5ms duration
+		if (status & CS_USE_QUICK_VOLRAMP)
+		{
+			// 5ms duration
 			v->volumeRampLength = audio.quickVolRampSamples;
-		else // duration of a tick
+		}
+		else
+		{
+			// duration of a tick
 			v->volumeRampLength = audio.samplesPerTickInt;
+		}
 
 		const float fVolRampDuration = (float)v->volumeRampLength;
 		v->fVolumeLDelta = fVolumeLDiff / fVolRampDuration;
