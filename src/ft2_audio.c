@@ -24,12 +24,12 @@
 #pragma warning(disable: 4996)
 #endif
 
-#define INITIAL_DITHER_SEED 0x12345000
+#define INITIAL_NOISE_SEED 0x12345000
 
 static int32_t smpShiftValue;
-static uint32_t oldAudioFreq, tickTimeLenInt, randSeed = INITIAL_DITHER_SEED;
+static uint32_t oldAudioFreq, tickTimeLenInt, noiseSeed = INITIAL_NOISE_SEED;
 static uint64_t tickTimeLenFrac;
-static float fSqrtPanningTable[256+1], fAudioNormalizeMul, fLastPrngL, fLastPrngR;
+static float fSqrtPanningTable[256+1], fAudioNormalizeMul, fPrevNoiseL, fPrevNoiseR;
 static voice_t voice[MAX_CHANNELS * 2];
 
 // globalized
@@ -383,42 +383,42 @@ void updateVoices(void)
 
 void resetAudioDither(void)
 {
-	randSeed = INITIAL_DITHER_SEED;
-	fLastPrngL = fLastPrngR = 0.0f;
+	noiseSeed = INITIAL_NOISE_SEED;
+	fPrevNoiseL = fPrevNoiseR = 0.0f;
 }
 
 static inline float getRPDFNoise(void) // -0.5f .. 0.5f
 {
 	// LCG 32-bit random
-	randSeed *= 134775813;
-	randSeed++;
+	noiseSeed *= 134775813;
+	noiseSeed++;
 
-	return (float)(int32_t)randSeed * (float)(1.0 / (UINT32_MAX+1.0));
+	return (float)(int32_t)noiseSeed * (float)(1.0 / (UINT32_MAX+1.0));
 }
 
 static void sendSamples16BitStereo(void *stream, uint32_t sampleBlockLength)
 {
-	int32_t out32;
-	float fOut, fPrng;
+	int32_t out16;
+	float fOut, fNoise;
 
 	int16_t *streamPtr16 = (int16_t *)stream;
 	for (uint32_t i = 0; i < sampleBlockLength; i++)
 	{
 		// left channel - high-pass TPDF dither
-		fPrng = getRPDFNoise();
+		fNoise = getRPDFNoise();
 		fOut = audio.fMixBufferL[i] * fAudioNormalizeMul;
-		fOut += fPrng - fLastPrngL; // add dither (-1.0f .. 1.0f)
-		fLastPrngL = fPrng;
-		out32 = (int32_t)roundf(fOut);
-		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
+		fOut += fNoise - fPrevNoiseL; // add dither (-1.0f .. 1.0f)
+		fPrevNoiseL = fNoise;
+		out16 = (int32_t)roundf(fOut);
+		*streamPtr16++ = (int16_t)(CLAMP(out16, INT16_MIN, INT16_MAX));
 
 		// right channel - high-pass TPDF dither
-		fPrng = getRPDFNoise();
+		fNoise = getRPDFNoise();
 		fOut = audio.fMixBufferR[i] * fAudioNormalizeMul;
-		fOut += fPrng - fLastPrngR; // add dither (-1.0f .. 1.0f)
-		fLastPrngR = fPrng;
-		out32 = (int32_t)roundf(fOut);
-		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
+		fOut += fNoise - fPrevNoiseR; // add dither (-1.0f .. 1.0f)
+		fPrevNoiseR = fNoise;
+		out16 = (int32_t)roundf(fOut);
+		*streamPtr16++ = (int16_t)(CLAMP(out16, INT16_MIN, INT16_MAX));
 
 		// clear what we read from the mixing buffer
 		audio.fMixBufferL[i] = audio.fMixBufferR[i] = 0.0f;
