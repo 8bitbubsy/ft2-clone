@@ -192,7 +192,7 @@ void audioSetInterpolationType(uint8_t interpolationType)
 
 void calcPanningTable(void)
 {
-	for (int32_t i = 0; i <= 256; i++)
+	for (int32_t i = 0; i <= 256; i++) // yes, 0..256, not 0..255
 	{
 		// bit-accurate to FT2's panning table
 		int32_t ft2SqrtPan = (int32_t)round(65536.0 * sqrt(i * (1.0 / 256.0)));
