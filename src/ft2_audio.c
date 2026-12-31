@@ -387,13 +387,13 @@ void resetAudioDither(void)
 	fLastPrngL = fLastPrngR = 0.0f;
 }
 
-static inline int32_t random32(void)
+static inline float getRPDFNoise(void) // -0.5f .. 0.5f
 {
 	// LCG 32-bit random
 	randSeed *= 134775813;
 	randSeed++;
 
-	return (int32_t)randSeed;
+	return (float)(int32_t)randSeed * (float)(1.0 / (UINT32_MAX+1.0));
 }
 
 static void sendSamples16BitStereo(void *stream, uint32_t sampleBlockLength)
@@ -405,17 +405,17 @@ static void sendSamples16BitStereo(void *stream, uint32_t sampleBlockLength)
 	for (uint32_t i = 0; i < sampleBlockLength; i++)
 	{
 		// left channel - high-pass TPDF dither
-		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
+		fPrng = getRPDFNoise();
 		fOut = audio.fMixBufferL[i] * fAudioNormalizeMul;
-		fOut += fPrng - fLastPrngL; // add dither
+		fOut += fPrng - fLastPrngL; // add dither (-1.0f .. 1.0f)
 		fLastPrngL = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
 
 		// right channel - high-pass TPDF dither
-		fPrng = (float)random32() * (float)(1.0 / (UINT32_MAX+1.0)); // -0.5f .. 0.5f
+		fPrng = getRPDFNoise();
 		fOut = audio.fMixBufferR[i] * fAudioNormalizeMul;
-		fOut += fPrng - fLastPrngR; // add dither
+		fOut += fPrng - fLastPrngR; // add dither (-1.0f .. 1.0f)
 		fLastPrngR = fPrng;
 		out32 = (int32_t)roundf(fOut);
 		*streamPtr16++ = (int16_t)(CLAMP(out32, INT16_MIN, INT16_MAX));
