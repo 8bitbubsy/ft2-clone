@@ -41,12 +41,18 @@
 /* ----------------------------------------------------------------------- */
 
 #define LINEAR_INTERPOLATION8(frac) \
+{ \
 	const int32_t f = (frac) >> (SCOPE_FRAC_BITS-15); \
-	sample = (s8[0] << 8) + ((((s8[1] - s8[0]) << 8) * f) >> 15);
+	const int32_t s1 = s8[0] << 8, s2 = s8[1] << 8; \
+	sample = s1 + (((s2 - s1) * f) >> 15); \
+}
 
 #define LINEAR_INTERPOLATION16(frac) \
+{ \
 	const int32_t f = (frac) >> (SCOPE_FRAC_BITS-15); \
-	sample = s16[0] + (((s16[1] - s16[0]) * f) >> 15);
+	const int32_t s1 = s16[0], s2 = s16[1]; \
+	sample = s1 + (((s2 - s1) * f) >> 15); \
+}
 
 /* ----------------------------------------------------------------------- */
 /*           4-POINT CUBIC B-SPLINE INTERPOLATION (no overshoot)           */
