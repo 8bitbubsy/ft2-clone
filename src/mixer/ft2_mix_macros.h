@@ -321,7 +321,7 @@
 	} \
 	else \
 	{ \
-		if (samplesToMix > v->volumeRampLength) \
+		if (samplesToMix > (uint32_t)v->volumeRampLength) \
 			samplesToMix = v->volumeRampLength; \
 		\
 		v->volumeRampLength -= samplesToMix; \

@@ -463,8 +463,7 @@ void calcReplayerVars(int32_t referenceFt2AudioFreq, int32_t audioFreq)
 	dDeltaMul = ((MIXER_FRAC_SCALE / (double)FT2_MIX_FRAC_SCALE) * dRefFreq) / audioFreq;
 
 	const double dQuickVolRampSamples = (double)referenceFt2AudioFreq / (int32_t)(referenceFt2AudioFreq / 200);
-	audio.quickVolRampSamples = (uint32_t)round(audioFreq / dQuickVolRampSamples);
-	audio.fQuickVolRampSamplesMul = (float)(1.0 / audio.quickVolRampSamples);
+	audio.quickVolRampSamples = (int32_t)round(audioFreq / dQuickVolRampSamples);
 
 	for (int32_t bpm = MIN_BPM; bpm <= MAX_BPM; bpm++)
 	{
@@ -491,7 +490,7 @@ void calcReplayerVars(int32_t referenceFt2AudioFreq, int32_t audioFreq)
 		audio.samplesPerTickIntTab[i] = (uint32_t)dSamplesPerTickInt;
 		audio.samplesPerTickFracTab[i] = (uint64_t)(dSamplesPerTickFrac * BPM_FRAC_SCALE);
 
-		songTickDuration56fp[i] = (uint64_t)round((1.0 / dFt2BPMHz) * (1ULL << 56));
+		songTickDuration56fp[i] = (uint64_t)round((double)(1ULL << 56) / dFt2BPMHz);
 
 		audio.tickTimeIntTab[i] = (uint32_t)dTickTimeInt;
 		audio.tickTimeFracTab[i] = (uint64_t)(dTickTimeFrac * TICK_TIME_FRAC_SCALE);
@@ -1580,10 +1579,11 @@ void updateVolPanAutoVib(channel_t *ch)
 			}
 
 			// FT2 shifts envVal to the right by 8 here, but we prefer to keep all the bits :)
+			const int32_t volEnvelope = (uint16_t)envVal;
 
 			// calculate in single-precision float instead of bit-reduced integer arithmetics
 
-			float fEnvVal = (uint16_t)envVal * (1.0f / (64.0f * 256.f));
+			float fEnvVal = (float)volEnvelope * (1.0f / (64.0f * 256.f));
 			if (fEnvVal > 1.0f) // can happen when we don't shift envVal to the right by 8 first
 				fEnvVal = 1.0f;
 
@@ -2916,7 +2916,7 @@ void closeReplayer(void)
 void calcMiscReplayerVars(void)
 {
 	for (int32_t i = 0; i < 4*12*16; i++)
-		logTab[i] = (uint32_t)round(16777216.0 * exp2(i * (1.0 / 768.0)));
+		logTab[i] = (uint32_t)round(16777216.0 * exp2(i / 768.0));
 }
 
 bool setupReplayer(void)

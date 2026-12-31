@@ -92,7 +92,7 @@ bool setNewAudioSettings(void) // only call this from the main input/video threa
 
 	resumeAudio();
 
-	setWavRenderFrequency(audio.freq);
+	setWavRenderFrequency(audio.outputFreq);
 	setWavRenderBitDepth((config.specialFlags & BITDEPTH_32) ? 32 : 16);
 	return true;
 }
@@ -143,16 +143,16 @@ void setNewAudioFreq(uint32_t freq) // for song-to-WAV rendering
 	if (freq == 0)
 		return;
 
-	oldAudioFreq = audio.freq;
-	audio.freq = freq;
+	oldAudioFreq = audio.outputFreq;
+	audio.outputFreq = freq;
 
-	calcReplayerVars(audio.freq, audio.freq);
+	calcReplayerVars(audio.outputFreq, audio.outputFreq);
 }
 
 void setBackOldAudioFreq(void) // for song-to-WAV rendering
 {
-	audio.freq = oldAudioFreq;
-	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.freq);
+	audio.outputFreq = oldAudioFreq;
+	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.outputFreq);
 }
 
 void setMixerBPM(int32_t bpm)
@@ -165,9 +165,6 @@ void setMixerBPM(int32_t bpm)
 	audio.samplesPerTickInt = audio.samplesPerTickIntTab[i];
 	audio.samplesPerTickFrac = audio.samplesPerTickFracTab[i];
 	
-	// for volume ramping duration calculation
-	audio.fSamplesPerTickIntMul = (float)(1.0 / audio.samplesPerTickInt);
-
 	// for audio/video sync timestamp
 	tickTimeLenInt = audio.tickTimeIntTab[i];
 	tickTimeLenFrac = audio.tickTimeFracTab[i];
@@ -234,8 +231,10 @@ static void voiceUpdateVolumes(int32_t i, uint8_t status)
 			const float fVolumeRDiff = 0.0f - f->fCurrVolumeR;
 
 			f->volumeRampLength = audio.quickVolRampSamples; // 5ms
-			f->fVolumeLDelta = fVolumeLDiff * audio.fQuickVolRampSamplesMul;
-			f->fVolumeRDelta = fVolumeRDiff * audio.fQuickVolRampSamplesMul;
+			const float fVolRampDuration = (float)f->volumeRampLength;
+
+			f->fVolumeLDelta = fVolumeLDiff / fVolRampDuration;
+			f->fVolumeRDelta = fVolumeRDiff / fVolRampDuration;
 
 			f->isFadeOutVoice = true;
 		}
@@ -253,20 +252,14 @@ static void voiceUpdateVolumes(int32_t i, uint8_t status)
 		const float fVolumeLDiff = v->fTargetVolumeL - v->fCurrVolumeL;
 		const float fVolumeRDiff = v->fTargetVolumeR - v->fCurrVolumeR;
 
-		float fRampLengthMul;
 		if (status & CS_USE_QUICK_VOLRAMP) // 5ms duration
-		{
 			v->volumeRampLength = audio.quickVolRampSamples;
-			fRampLengthMul = audio.fQuickVolRampSamplesMul;
-		}
 		else // duration of a tick
-		{
 			v->volumeRampLength = audio.samplesPerTickInt;
-			fRampLengthMul = audio.fSamplesPerTickIntMul;
-		}
 
-		v->fVolumeLDelta = fVolumeLDiff * fRampLengthMul;
-		v->fVolumeRDelta = fVolumeRDiff * fRampLengthMul;
+		const float fVolRampDuration = (float)v->volumeRampLength;
+		v->fVolumeLDelta = fVolumeLDiff / fVolRampDuration;
+		v->fVolumeRDelta = fVolumeRDiff / fVolRampDuration;
 	}
 }
 
@@ -1088,7 +1081,7 @@ bool setupAudio(bool showErrorMsg)
 
 	audio.haveFreq = have.freq;
 	audio.haveSamples = have.samples;
-	config.audioFreq = audio.freq = have.freq;
+	config.audioFreq = audio.outputFreq = have.freq;
 
 	calcAudioLatencyVars(have.samples, have.freq);
 	smpShiftValue = (newBitDepth == 16) ? 2 : 3;
@@ -1115,7 +1108,7 @@ bool setupAudio(bool showErrorMsg)
 	// zero tick sample counter so that it will instantly initiate a tick
 	audio.tickSampleCounterFrac = audio.tickSampleCounter = 0;
 
-	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.freq);
+	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.outputFreq);
 
 	if (song.BPM == 0)
 		song.BPM = 125;
@@ -1124,7 +1117,7 @@ bool setupAudio(bool showErrorMsg)
 
 	audio.resetSyncTickTimeFlag = true;
 
-	setWavRenderFrequency(audio.freq);
+	setWavRenderFrequency(audio.outputFreq);
 	setWavRenderBitDepth((config.specialFlags & BITDEPTH_32) ? 32 : 16);
 
 	return true;

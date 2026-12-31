@@ -1729,7 +1729,7 @@ void cbMorePreciseBPM(void)
 	drawCheckBox(CB_CONF_MORE_PRECISE_BPM);
 
 	lockMixerCallback();
-	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.freq);
+	calcReplayerVars(FT2_REF_AUDIO_RATE, audio.outputFreq);
 	unlockMixerCallback();
 }
 

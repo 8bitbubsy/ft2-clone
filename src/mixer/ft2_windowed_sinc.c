@@ -76,17 +76,18 @@ static inline double sinc(double x, double cutoff)
 
 /* Notes:
 ** - 'numTaps' must be an even number that is 4 or higher
-** - 'sincCutoff' ranges from 0.0 to 1.0 (1.0 = no cutoff)
+** - 'kaiserBeta' ranges from 0.0 (rectangular) to 20.0
+** - 'sincCutoff' ranges from >0.0 to 1.0 (1.0 = Nyquist)
 */
 static float *generatePolyphaseSincLUT(int32_t numTaps, int32_t numPhases, double kaiserBeta, double sincCutoff)
 {
-	if (numTaps < 4 || (numTaps & 1) || numPhases < 0) // sanity check
-		return false;
+	if (numTaps < 4 || (numTaps & 1) || numPhases <= 0 || sincCutoff <= 0.0) // sanity check
+		return NULL;
 
-	if (kaiserBeta < 0.0)
-		kaiserBeta = 0.0;
+	kaiserBeta = CLAMP(kaiserBeta, 0.0, 20.0);
 
-	sincCutoff = CLAMP(sincCutoff, 0.0, 1.0);
+	if (sincCutoff > 1.0)
+		sincCutoff = 1.0;
 
 	double *tapBuffer = (double *)malloc(numTaps * sizeof (double));
 	if (tapBuffer == NULL)
@@ -101,13 +102,11 @@ static float *generatePolyphaseSincLUT(int32_t numTaps, int32_t numPhases, doubl
 
 	const int32_t centerPoint = (numTaps / 2) - 1;
 	const double besselI0Beta = besselI0(kaiserBeta);
-	const double phaseMul = 1.0 / numPhases;
-	const double kaiserXMul = 1.0 / (numTaps / 2);
 
 	float *fOutPtr = fOut;
 	for (int32_t i = 0; i <= numPhases; i++) // <= for extra phase (interpolation look-up guard)
 	{
-		const double phase = i * phaseMul;
+		const double phase = i / (double)numPhases;
 
 		double tapSum = 0.0;
 		for (int32_t j = 0; j < numTaps; j++)
@@ -115,7 +114,7 @@ static float *generatePolyphaseSincLUT(int32_t numTaps, int32_t numPhases, doubl
 			const double x = (j - centerPoint) - phase;
 
 			// Kaiser-Bessel window
-			const double n = x * kaiserXMul;
+			const double n = (2.0 * x) / numTaps;
 			const double window = (fabs(n) < 1.0) ? (besselI0(kaiserBeta * sqrt(1.0 - n * n)) / besselI0Beta) : 0.0;
 
 			const double wsinc = sinc(x, sincCutoff) * window;

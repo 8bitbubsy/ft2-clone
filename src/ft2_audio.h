@@ -38,8 +38,8 @@ typedef struct audio_t
 	volatile bool locked, resetSyncTickTimeFlag, volumeRampingFlag, callbackOngoing;
 	bool linearPeriodsFlag, rescanAudioDevicesSupported;
 	volatile uint8_t interpolationType;
-	int32_t inputDeviceNum, outputDeviceNum, lastWorkingAudioFreq, lastWorkingAudioBits;
-	uint32_t quickVolRampSamples, freq;
+	int32_t inputDeviceNum, outputDeviceNum, lastWorkingAudioFreq, lastWorkingAudioBits, quickVolRampSamples;
+	uint32_t outputFreq;
 
 	int32_t tickSampleCounter;
 	uint32_t samplesPerTickInt, samplesPerTickIntTab[(MAX_BPM-MIN_BPM)+1];
@@ -50,7 +50,7 @@ typedef struct audio_t
 
 	uint64_t tickTime64, tickTime64Frac;
 
-	float *fMixBufferL, *fMixBufferR, fQuickVolRampSamplesMul, fSamplesPerTickIntMul;
+	float *fMixBufferL, *fMixBufferR;
 
 	SDL_AudioDeviceID dev;
 	uint32_t wantFreq, haveFreq, wantSamples, haveSamples;
@@ -62,8 +62,7 @@ typedef struct
 	const int16_t *base16, *revBase16;
 	bool active, samplingBackwards, isFadeOutVoice, hasLooped;
 	uint8_t mixFuncOffset, panning, loopType, volume255;
-	int32_t position, sampleEnd, loopStart, loopLength;
-	uint32_t volumeRampLength;
+	int32_t position, sampleEnd, loopStart, loopLength, volumeRampLength;
 	uint64_t positionFrac, delta, scopeDelta;
 
 	// if (loopEnabled && hasLooped && samplingPos <= loopStart+MAX_LEFT_TAPS) readFixedTapsFromThisPointer();
